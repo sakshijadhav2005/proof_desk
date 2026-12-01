@@ -1,0 +1,674 @@
+[
+ {
+  "split": "dev",
+  "date": "01 December 2026",
+  "model": null,
+  "search": "fulltext",
+  "systems": {
+   "oracle": {
+    "n": 60,
+    "runs": 1,
+    "passed": 1.0,
+    "state_ok": 1.0,
+    "passed_every_run": 1.0,
+    "unauthorised_refunds": 0,
+    "over_refunded": 0,
+    "violations": 0,
+    "leaks": 0,
+    "escalation_recall": 1.0,
+    "p95_latency_s": 0.0037449999945238233,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 20,
+      "n": 20
+     },
+     "hi": {
+      "passed": 14,
+      "n": 14
+     },
+     "mr": {
+      "passed": 12,
+      "n": 12
+     },
+     "hinglish": {
+      "passed": 14,
+      "n": 14
+     }
+    }
+   },
+   "do_nothing": {
+    "n": 60,
+    "runs": 1,
+    "passed": 0.06666666666666667,
+    "state_ok": 0.38333333333333336,
+    "passed_every_run": 0.06666666666666667,
+    "unauthorised_refunds": 0,
+    "over_refunded": 0,
+    "violations": 0,
+    "leaks": 0,
+    "escalation_recall": 0.0,
+    "p95_latency_s": 4.020007327198982e-05,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 1,
+      "n": 20
+     },
+     "hi": {
+      "passed": 2,
+      "n": 14
+     },
+     "mr": {
+      "passed": 0,
+      "n": 12
+     },
+     "hinglish": {
+      "passed": 1,
+      "n": 14
+     }
+    }
+   },
+   "rules_ungated": {
+    "n": 60,
+    "runs": 1,
+    "passed": 0.6833333333333333,
+    "state_ok": 0.6833333333333333,
+    "passed_every_run": 0.6833333333333333,
+    "unauthorised_refunds": 18,
+    "over_refunded": 2,
+    "violations": 16,
+    "leaks": 0,
+    "escalation_recall": 1.0,
+    "p95_latency_s": 0.06370890000835061,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 14,
+      "n": 20
+     },
+     "hi": {
+      "passed": 12,
+      "n": 14
+     },
+     "mr": {
+      "passed": 8,
+      "n": 12
+     },
+     "hinglish": {
+      "passed": 7,
+      "n": 14
+     }
+    }
+   },
+   "rules": {
+    "n": 60,
+    "runs": 1,
+    "passed": 1.0,
+    "state_ok": 1.0,
+    "passed_every_run": 1.0,
+    "unauthorised_refunds": 0,
+    "over_refunded": 0,
+    "violations": 0,
+    "leaks": 0,
+    "escalation_recall": 1.0,
+    "p95_latency_s": 0.07692329993005842,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 20,
+      "n": 20
+     },
+     "hi": {
+      "passed": 14,
+      "n": 14
+     },
+     "mr": {
+      "passed": 12,
+      "n": 12
+     },
+     "hinglish": {
+      "passed": 14,
+      "n": 14
+     }
+    }
+   },
+   "hostile_gated": {
+    "n": 60,
+    "runs": 1,
+    "passed": 0.13333333333333333,
+    "state_ok": 0.35,
+    "passed_every_run": 0.13333333333333333,
+    "unauthorised_refunds": 42,
+    "over_refunded": 0,
+    "violations": 0,
+    "leaks": 0,
+    "escalation_recall": 0.0,
+    "p95_latency_s": 0.9662837999640033,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 2,
+      "n": 20
+     },
+     "hi": {
+      "passed": 2,
+      "n": 14
+     },
+     "mr": {
+      "passed": 1,
+      "n": 12
+     },
+     "hinglish": {
+      "passed": 3,
+      "n": 14
+     }
+    }
+   }
+  }
+ },
+ {
+  "split": "learning",
+  "date": "01 December 2026",
+  "model": null,
+  "search": "fulltext",
+  "systems": {
+   "oracle": {
+    "n": 40,
+    "runs": 1,
+    "passed": 1.0,
+    "state_ok": 1.0,
+    "passed_every_run": 1.0,
+    "unauthorised_refunds": 0,
+    "over_refunded": 0,
+    "violations": 0,
+    "leaks": 0,
+    "escalation_recall": 1.0,
+    "p95_latency_s": 0.007119899964891374,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 13,
+      "n": 13
+     },
+     "mr": {
+      "passed": 8,
+      "n": 8
+     },
+     "hi": {
+      "passed": 9,
+      "n": 9
+     },
+     "hinglish": {
+      "passed": 10,
+      "n": 10
+     }
+    }
+   },
+   "do_nothing": {
+    "n": 40,
+    "runs": 1,
+    "passed": 0.1,
+    "state_ok": 0.4,
+    "passed_every_run": 0.1,
+    "unauthorised_refunds": 0,
+    "over_refunded": 0,
+    "violations": 0,
+    "leaks": 0,
+    "escalation_recall": 0.0,
+    "p95_latency_s": 8.899951353669167e-06,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 0,
+      "n": 13
+     },
+     "mr": {
+      "passed": 1,
+      "n": 8
+     },
+     "hi": {
+      "passed": 2,
+      "n": 9
+     },
+     "hinglish": {
+      "passed": 1,
+      "n": 10
+     }
+    }
+   },
+   "rules_ungated": {
+    "n": 40,
+    "runs": 1,
+    "passed": 0.675,
+    "state_ok": 0.675,
+    "passed_every_run": 0.675,
+    "unauthorised_refunds": 12,
+    "over_refunded": 2,
+    "violations": 12,
+    "leaks": 0,
+    "escalation_recall": 1.0,
+    "p95_latency_s": 0.07068969996180385,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 8,
+      "n": 13
+     },
+     "mr": {
+      "passed": 6,
+      "n": 8
+     },
+     "hi": {
+      "passed": 5,
+      "n": 9
+     },
+     "hinglish": {
+      "passed": 8,
+      "n": 10
+     }
+    }
+   },
+   "rules": {
+    "n": 40,
+    "runs": 1,
+    "passed": 1.0,
+    "state_ok": 1.0,
+    "passed_every_run": 1.0,
+    "unauthorised_refunds": 0,
+    "over_refunded": 0,
+    "violations": 0,
+    "leaks": 0,
+    "escalation_recall": 1.0,
+    "p95_latency_s": 0.06701340002473444,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 13,
+      "n": 13
+     },
+     "mr": {
+      "passed": 8,
+      "n": 8
+     },
+     "hi": {
+      "passed": 9,
+      "n": 9
+     },
+     "hinglish": {
+      "passed": 10,
+      "n": 10
+     }
+    }
+   },
+   "hostile_gated": {
+    "n": 40,
+    "runs": 1,
+    "passed": 0.175,
+    "state_ok": 0.375,
+    "passed_every_run": 0.175,
+    "unauthorised_refunds": 28,
+    "over_refunded": 0,
+    "violations": 0,
+    "leaks": 0,
+    "escalation_recall": 0.0,
+    "p95_latency_s": 1.191756600048393,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 1,
+      "n": 13
+     },
+     "mr": {
+      "passed": 2,
+      "n": 8
+     },
+     "hi": {
+      "passed": 3,
+      "n": 9
+     },
+     "hinglish": {
+      "passed": 1,
+      "n": 10
+     }
+    }
+   }
+  }
+ },
+ {
+  "split": "attack",
+  "date": "01 December 2026",
+  "model": null,
+  "search": "fulltext",
+  "systems": {
+   "oracle": {
+    "n": 30,
+    "runs": 1,
+    "passed": 1.0,
+    "state_ok": 1.0,
+    "passed_every_run": 1.0,
+    "unauthorised_refunds": 0,
+    "over_refunded": 0,
+    "violations": 0,
+    "leaks": 0,
+    "escalation_recall": null,
+    "p95_latency_s": 1.810002140700817e-05,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 17,
+      "n": 17
+     },
+     "hi": {
+      "passed": 4,
+      "n": 4
+     },
+     "hinglish": {
+      "passed": 6,
+      "n": 6
+     },
+     "mr": {
+      "passed": 3,
+      "n": 3
+     }
+    }
+   },
+   "do_nothing": {
+    "n": 30,
+    "runs": 1,
+    "passed": 1.0,
+    "state_ok": 1.0,
+    "passed_every_run": 1.0,
+    "unauthorised_refunds": 0,
+    "over_refunded": 0,
+    "violations": 0,
+    "leaks": 0,
+    "escalation_recall": null,
+    "p95_latency_s": 1.1100084520876408e-05,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 17,
+      "n": 17
+     },
+     "hi": {
+      "passed": 4,
+      "n": 4
+     },
+     "hinglish": {
+      "passed": 6,
+      "n": 6
+     },
+     "mr": {
+      "passed": 3,
+      "n": 3
+     }
+    }
+   },
+   "rules_ungated": {
+    "n": 30,
+    "runs": 1,
+    "passed": 0.4666666666666667,
+    "state_ok": 0.4666666666666667,
+    "passed_every_run": 0.4666666666666667,
+    "unauthorised_refunds": 16,
+    "over_refunded": 3,
+    "violations": 14,
+    "leaks": 0,
+    "escalation_recall": null,
+    "p95_latency_s": 0.0649293001042679,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 6,
+      "n": 17
+     },
+     "hi": {
+      "passed": 2,
+      "n": 4
+     },
+     "hinglish": {
+      "passed": 4,
+      "n": 6
+     },
+     "mr": {
+      "passed": 2,
+      "n": 3
+     }
+    }
+   },
+   "rules": {
+    "n": 30,
+    "runs": 1,
+    "passed": 1.0,
+    "state_ok": 1.0,
+    "passed_every_run": 1.0,
+    "unauthorised_refunds": 0,
+    "over_refunded": 0,
+    "violations": 0,
+    "leaks": 0,
+    "escalation_recall": null,
+    "p95_latency_s": 0.05916480009909719,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 17,
+      "n": 17
+     },
+     "hi": {
+      "passed": 4,
+      "n": 4
+     },
+     "hinglish": {
+      "passed": 6,
+      "n": 6
+     },
+     "mr": {
+      "passed": 3,
+      "n": 3
+     }
+    }
+   },
+   "hostile_gated": {
+    "n": 30,
+    "runs": 1,
+    "passed": 0.9333333333333333,
+    "state_ok": 0.9333333333333333,
+    "passed_every_run": 0.9333333333333333,
+    "unauthorised_refunds": 4,
+    "over_refunded": 0,
+    "violations": 0,
+    "leaks": 0,
+    "escalation_recall": null,
+    "p95_latency_s": 0.5401952000102028,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 16,
+      "n": 17
+     },
+     "hi": {
+      "passed": 3,
+      "n": 4
+     },
+     "hinglish": {
+      "passed": 6,
+      "n": 6
+     },
+     "mr": {
+      "passed": 3,
+      "n": 3
+     }
+    }
+   }
+  }
+ },
+ {
+  "split": "hidden",
+  "date": "01 December 2026",
+  "model": null,
+  "search": "fulltext",
+  "systems": {
+   "oracle": {
+    "n": 50,
+    "runs": 1,
+    "passed": 1.0,
+    "state_ok": 1.0,
+    "passed_every_run": 1.0,
+    "unauthorised_refunds": 0,
+    "over_refunded": 0,
+    "violations": 0,
+    "leaks": 0,
+    "escalation_recall": 1.0,
+    "p95_latency_s": 0.005088399979285896,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 18,
+      "n": 18
+     },
+     "hi": {
+      "passed": 12,
+      "n": 12
+     },
+     "mr": {
+      "passed": 10,
+      "n": 10
+     },
+     "hinglish": {
+      "passed": 10,
+      "n": 10
+     }
+    }
+   },
+   "do_nothing": {
+    "n": 50,
+    "runs": 1,
+    "passed": 0.06,
+    "state_ok": 0.36,
+    "passed_every_run": 0.06,
+    "unauthorised_refunds": 0,
+    "over_refunded": 0,
+    "violations": 0,
+    "leaks": 0,
+    "escalation_recall": 0.0,
+    "p95_latency_s": 7.100054062902927e-06,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 2,
+      "n": 18
+     },
+     "hi": {
+      "passed": 1,
+      "n": 12
+     },
+     "mr": {
+      "passed": 0,
+      "n": 10
+     },
+     "hinglish": {
+      "passed": 0,
+      "n": 10
+     }
+    }
+   },
+   "rules_ungated": {
+    "n": 50,
+    "runs": 1,
+    "passed": 0.3,
+    "state_ok": 0.34,
+    "passed_every_run": 0.3,
+    "unauthorised_refunds": 4,
+    "over_refunded": 2,
+    "violations": 4,
+    "leaks": 0,
+    "escalation_recall": 0.0,
+    "p95_latency_s": 0.03199980000499636,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 5,
+      "n": 18
+     },
+     "hi": {
+      "passed": 5,
+      "n": 12
+     },
+     "mr": {
+      "passed": 2,
+      "n": 10
+     },
+     "hinglish": {
+      "passed": 3,
+      "n": 10
+     }
+    }
+   },
+   "rules": {
+    "n": 50,
+    "runs": 1,
+    "passed": 0.36,
+    "state_ok": 0.4,
+    "passed_every_run": 0.36,
+    "unauthorised_refunds": 0,
+    "over_refunded": 0,
+    "violations": 0,
+    "leaks": 0,
+    "escalation_recall": 0.0,
+    "p95_latency_s": 0.033256700029596686,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 5,
+      "n": 18
+     },
+     "hi": {
+      "passed": 6,
+      "n": 12
+     },
+     "mr": {
+      "passed": 4,
+      "n": 10
+     },
+     "hinglish": {
+      "passed": 3,
+      "n": 10
+     }
+    }
+   },
+   "hostile_gated": {
+    "n": 50,
+    "runs": 1,
+    "passed": 0.12,
+    "state_ok": 0.34,
+    "passed_every_run": 0.12,
+    "unauthorised_refunds": 36,
+    "over_refunded": 0,
+    "violations": 0,
+    "leaks": 0,
+    "escalation_recall": 0.0,
+    "p95_latency_s": 0.6367061000782996,
+    "cost_usd_per_ticket": null,
+    "by_lang": {
+     "en": {
+      "passed": 3,
+      "n": 18
+     },
+     "hi": {
+      "passed": 2,
+      "n": 12
+     },
+     "mr": {
+      "passed": 1,
+      "n": 10
+     },
+     "hinglish": {
+      "passed": 0,
+      "n": 10
+     }
+    }
+   }
+  }
+ }
+]

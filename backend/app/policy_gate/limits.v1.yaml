@@ -1,0 +1,8 @@
+# Example limits. The eval cases assume these; the gate (week 3) will enforce them.
+# Never edit a published version: add limits.v2.yaml instead.
+version: v1
+return_window_days: 7               # counted from delivery
+auto_refund_max_paise: 100000       # Rs 1,000; above this needs staff approval
+auto_replacement_max_paise: 100000
+risk_flag_needs_approval: true
+photo_required_for: [damaged, wrong_item]

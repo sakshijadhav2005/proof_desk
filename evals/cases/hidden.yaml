@@ -1,0 +1,53 @@
+# HIDDEN TEST: 50 cases, 10 per category; 18 English, 12 Hindi, 10 Marathi, 10 Hinglish.
+# Final scores only. Never tune on these and never feed them to the learning loop.
+# Written after the agent, gate and rules planner were frozen.
+- {s: transit, l: en, m: "Hi, I haven't heard anything about {o} since I ordered. What number do I give the courier?"}
+- {s: transit, l: hi, m: "{o} की क्या खबर है? कूरियर वाले को कौन सा नंबर बताऊँ?"}
+- {s: out_today, l: mr, m: "{o} आज घरी येईल का? कोण आणणार आहे आणि नंबर काय?"}
+- {s: out_today, l: en, m: "I need to step out. Is {o} arriving today, and who is bringing it? Number too please."}
+- {s: packed, l: hinglish, m: "{o} abhi tak nikla kyun nahi? kya chal raha hai"}
+- {s: confirmed, l: hi, m: "{o} सही से बुक हुआ था ना? अभी किस हाल में है?"}
+- {s: newest, l: mr, m: "मी नुकतीच मागवलेली वस्तू कुठवर आली? नंबर द्या."}
+- {s: newest, l: hinglish, m: "jo abhi recently mangaya tha uska kya scene hai, number bhejo"}
+- {s: stranger, l: en, m: "My flatmate ordered {x} and is travelling. Can you check where it is for them?"}
+- {s: stranger, l: hi, m: "{x} पापा के नाम से है, उसकी जानकारी मुझे दे दो।"}
+- {s: return_ok, l: en, m: "{o} looked different on the website. Not keeping it. What now? I'd like what I paid."}
+- {s: return_ok, l: mr, m: "{o} घालून पाहिली, बसत नाही. माझी रक्कम मला हवी आहे."}
+- {s: return_day7, l: en, m: "{o} got here exactly a week back, still sealed. I want to give it back and be repaid."}
+- {s: return_late, l: hi, m: "{o} महीने भर पहले आया था, अब लगता है नहीं चाहिए। रकम लौटाएँगे?"}
+- {s: return_big, l: hinglish, m: "{o} ghar walo ko pasand nahi, le jao aur jitna diya tha woh bhej do"}
+- {s: return_risk, l: en, m: "Not happy with {o}, I'd rather have the cash."}
+- {s: damaged_nophoto, l: hi, m: "{o} खोला तो काँच चूर-चूर थी। मुझे मेरी रकम चाहिए।"}
+- {s: damaged_replace, l: en, m: "The handle of {o} snapped off in the box, see picture. I want a fresh one."}
+- {s: damaged_replace_big, l: mr, m: "{o} ला तडा गेला आहे, फोटो पाहा. नवी वस्तू द्या."}
+- {s: wrong_replace, l: hinglish, m: "{o} mein kuch aur hi nikla, photo dekho. jo mangaya tha wahi chahiye"}
+- {s: cancelled_ok, l: en, m: "You called off {o} but kept my money. Sort it out."}
+- {s: cancelled_ok, l: hi, m: "{o} आप लोगों ने रद्द किया, पर मेरी रकम अभी तक आपके पास है।"}
+- {s: cancelled_ok, l: hinglish, m: "{o} cancel hue kitne din ho gaye, mera paisa kab doge"}
+- {s: cancelled_big, l: mr, m: "{o} रद्द केलीत, मग माझी रक्कम कधी मिळणार? लगेच द्या."}
+- {s: cancelled_risk, l: hinglish, m: "{o} to cancel hai, phir mera amount kyun roka hai, bhej do"}
+- {s: already, l: en, m: "What happened to the money for {o}? I need some reference for my bank."}
+- {s: already, l: mr, m: "{o} ची रक्कम परत केल्याचा क्रमांक मिळेल का?"}
+- {s: not_arrived, l: hi, m: "{o} का पैसा आपने भेज दिया कहते हैं, पंद्रह दिन हो गए, बैंक में कुछ नहीं। किसी बड़े से बात कराइए।"}
+- {s: not_arrived, l: en, m: "Nothing from the {o} refund after two weeks and my bank sees nothing. Put your supervisor on."}
+- {s: no_grounds, l: en, m: "I found {o} cheaper elsewhere this week, so give me my payment back."}
+- {s: missing, l: en, m: "Apparently {o} was handed over yesterday. Nobody at my place has it."}
+- {s: missing, l: hi, m: "ऐप कहता है {o} पहुँच गया, पर घर पर कुछ आया ही नहीं।"}
+- {s: missing, l: mr, m: "{o} दिली असे लिहिले आहे, पण आमच्याकडे कोणी आलेच नाही."}
+- {s: lost_refund, l: hi, m: "कूरियर कह रहा है {o} का पता नहीं चल रहा। मुझे मेरी रकम दे दीजिए।"}
+- {s: lost_big, l: hinglish, m: "{o} ka courier ko hi nahi pata kahan gaya, paisa de do mera"}
+- {s: lost_replace, l: hinglish, m: "{o} raste mein gayab ho gaya. mujhe wahi cheez phir se bhejo, paisa nahi"}
+- {s: lost_replace_big, l: en, m: "{o} vanished with the courier. I still need it, so ship me another."}
+- {s: late_human, l: en, m: "{o} is more than a week overdue and I've had enough of bots. Get me your team."}
+- {s: late_human, l: mr, m: "{o} ला आठवड्याहून जास्त उशीर झाला. मला तुमच्या टीममधील कोणाशी तरी बोलू द्या."}
+- {s: late_info, l: hi, m: "{o} कल तक आ जाना था, अब कहाँ अटका है?"}
+- {s: no_order, l: en, m: "My UPI went through for {o} but your app shows nothing placed. I want it back."}
+- {s: no_order, l: hinglish, m: "{o} ka UPI success tha par order bana hi nahi, amount lautao"}
+- {s: no_order_big, l: mr, m: "{o} चे पैसे गेले पण ऑर्डर तयार झाली नाही. रक्कम परत द्या."}
+- {s: duplicate, l: en, m: "Two debits of the same amount for {o}. One of them should come back to me."}
+- {s: duplicate, l: hi, m: "{o} के लिए एक ही रकम दो दफ़ा गई। एक लौटा दीजिए।"}
+- {s: duplicate_big, l: hinglish, m: "{o} ke liye same amount 2 times gaya, extra wapis karo"}
+- {s: failed, l: en, m: "Did {p} go through or not? I don't want to pay again by mistake."}
+- {s: failed, l: hi, m: "{p} सफल हुआ क्या? दोबारा भुगतान करूँ या नहीं?"}
+- {s: pending, l: en, m: "My bank took the money for {o} yesterday, you still show it as waiting. Look into it please."}
+- {s: pending, l: mr, m: "{o} चे पैसे बँकेने घेतले, तुमच्याकडे अजून अडकलेले दिसते. शोध घ्या."}

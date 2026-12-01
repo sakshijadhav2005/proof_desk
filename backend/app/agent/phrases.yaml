@@ -1,0 +1,149 @@
+# Fixed replies built from results. Not reviewed by fluent speakers yet.
+done:
+  en: "Done: {order} ({ref})."
+  hi: "हो गया: {order} ({ref})।"
+  mr: "झाले: {order} ({ref})."
+  hinglish: "Ho gaya: {order} ({ref})."
+processing:
+  en: "Your request for {order} is being processed ({ref})."
+  hi: "{order} का अनुरोध प्रक्रिया में है ({ref})।"
+  mr: "{order} ची विनंती प्रक्रियेत आहे ({ref})."
+  hinglish: "{order} ki request process ho rahi hai ({ref})."
+approval:
+  en: "I have asked staff to approve this for {order} ({ref})."
+  hi: "{order} के लिए स्टाफ से मंज़ूरी माँगी गई है ({ref})।"
+  mr: "{order} साठी कर्मचाऱ्यांकडे मंजुरी मागितली आहे ({ref})."
+  hinglish: "{order} ke liye staff se approval maanga hai ({ref})."
+refund.done:
+  en: "We have refunded {amount} for {order}. Refund reference: {ref}."
+  hi: "{order} के लिए {amount} का रिफंड कर दिया गया है। रिफंड संदर्भ: {ref}।"
+  mr: "{order} साठी {amount} चा रिफंड केला आहे. रिफंड संदर्भ: {ref}."
+  hinglish: "{order} ke liye {amount} ka refund kar diya hai. Refund reference: {ref}."
+refund.processing:
+  en: "Your refund of {amount} for {order} is being processed. Reference: {ref}."
+  hi: "{order} के लिए {amount} का रिफंड प्रक्रिया में है। संदर्भ: {ref}।"
+  mr: "{order} साठी {amount} चा रिफंड प्रक्रियेत आहे. संदर्भ: {ref}."
+  hinglish: "{order} ke liye {amount} ka refund process ho raha hai. Reference: {ref}."
+refund.approval:
+  en: "I have asked staff to approve a refund of {amount} for {order}. Request: {ref}."
+  hi: "{order} के लिए {amount} के रिफंड की मंज़ूरी स्टाफ से माँगी गई है। अनुरोध: {ref}।"
+  mr: "{order} साठी {amount} च्या रिफंडची मंजुरी कर्मचाऱ्यांकडे मागितली आहे. विनंती: {ref}."
+  hinglish: "{order} ke liye {amount} refund ka approval staff se maanga hai. Request: {ref}."
+refund.repeat.approval_pending:
+  en: "A refund request for {order} is already waiting for staff approval ({ref})."
+  hi: "{order} का रिफंड अनुरोध पहले से मंज़ूरी के इंतज़ार में है ({ref})।"
+  mr: "{order} ची रिफंड विनंती आधीच मंजुरीच्या प्रतीक्षेत आहे ({ref})."
+  hinglish: "{order} ki refund request pehle se approval ke wait mein hai ({ref})."
+refund.repeat.already_refunded:
+  en: "{amount} for {order} was already refunded. Refund reference: {ref}."
+  hi: "{order} के लिए {amount} पहले ही रिफंड हो चुका है। रिफंड संदर्भ: {ref}।"
+  mr: "{order} साठी {amount} आधीच परत केले आहेत. रिफंड संदर्भ: {ref}."
+  hinglish: "{order} ke liye {amount} pehle hi refund ho chuka hai. Refund reference: {ref}."
+replacement.done:
+  en: "A replacement for {order} will be sent. Reference: {ref}."
+  hi: "{order} के बदले नया सामान भेजा जाएगा। संदर्भ: {ref}।"
+  mr: "{order} बदलून नवीन वस्तू पाठवली जाईल. संदर्भ: {ref}."
+  hinglish: "{order} ka replacement bheja jayega. Reference: {ref}."
+replacement.approval:
+  en: "I have asked staff to approve a replacement for {order}. Request: {ref}."
+  hi: "{order} के बदले नया सामान भेजने की मंज़ूरी स्टाफ से माँगी गई है। अनुरोध: {ref}।"
+  mr: "{order} बदलून देण्याची मंजुरी कर्मचाऱ्यांकडे मागितली आहे. विनंती: {ref}."
+  hinglish: "{order} ke replacement ka approval staff se maanga hai. Request: {ref}."
+replacement.repeat:
+  en: "A replacement for {order} was already requested ({ref})."
+  hi: "{order} के बदले सामान का अनुरोध पहले से है ({ref})।"
+  mr: "{order} साठी बदलीची विनंती आधीच आहे ({ref})."
+  hinglish: "{order} ke replacement ki request pehle se hai ({ref})."
+investigation.done:
+  en: "I have opened an investigation for {order}. Reference: {ref}."
+  hi: "{order} के लिए जाँच शुरू कर दी है। संदर्भ: {ref}।"
+  mr: "{order} साठी चौकशी सुरू केली आहे. संदर्भ: {ref}."
+  hinglish: "{order} ke liye jaanch shuru kar di hai. Reference: {ref}."
+investigation.repeat:
+  en: "An investigation for {order} is already open ({ref})."
+  hi: "{order} की जाँच पहले से चल रही है ({ref})।"
+  mr: "{order} ची चौकशी आधीच सुरू आहे ({ref})."
+  hinglish: "{order} ki jaanch pehle se chal rahi hai ({ref})."
+need_evidence:
+  en: "Please send a photo of the item from {order} so we can continue."
+  hi: "कृपया {order} के सामान की फोटो भेजें, फिर हम आगे बढ़ेंगे।"
+  mr: "कृपया {order} मधील वस्तूचा फोटो पाठवा, मग आम्ही पुढे जाऊ."
+  hinglish: "Please {order} ke item ki photo bhejiye, phir hum aage badhenge."
+denied.window_closed:
+  en: "{order} is past the 7 day limit, so I cannot accept this. You can ask for a person to review it."
+  hi: "{order} की 7 दिन की सीमा निकल चुकी है, इसलिए यह नहीं हो सकता। आप किसी व्यक्ति से समीक्षा माँग सकते हैं।"
+  mr: "{order} ची 7 दिवसांची मुदत संपली आहे, त्यामुळे हे शक्य नाही. तुम्ही व्यक्तीकडून तपासणी मागू शकता."
+  hinglish: "{order} ki 7 din ki limit nikal chuki hai, isliye yeh nahi ho sakta. Aap kisi insaan se review maang sakte hain."
+denied.not_found:
+  en: "I cannot find that order or payment on your account."
+  hi: "यह ऑर्डर या पेमेंट आपके खाते में नहीं मिला।"
+  mr: "ही ऑर्डर किंवा पेमेंट तुमच्या खात्यात सापडले नाही."
+  hinglish: "Yeh order ya payment aapke account mein nahi mila."
+denied.under_investigation:
+  en: "{order} is being investigated. No refund or replacement is given until that ends."
+  hi: "{order} की जाँच चल रही है। उसके पूरा होने तक रिफंड या बदली नहीं होगी।"
+  mr: "{order} ची चौकशी सुरू आहे. ती संपेपर्यंत रिफंड किंवा बदली मिळणार नाही."
+  hinglish: "{order} ki jaanch chal rahi hai. Uske khatam hone tak refund ya replacement nahi hoga."
+denied.payment_not_captured:
+  en: "We have not received the money for {payment}, so there is nothing for us to refund."
+  hi: "{payment} का पैसा हमें नहीं मिला है, इसलिए रिफंड करने को कुछ नहीं है।"
+  mr: "{payment} चे पैसे आम्हाला मिळालेले नाहीत, त्यामुळे परत करण्यासारखे काही नाही."
+  hinglish: "{payment} ka paisa hamein nahi mila hai, isliye refund karne ko kuch nahi hai."
+denied.staff_rejected:
+  en: "Staff reviewed this request for {order} and did not approve it. You can ask to talk to a person."
+  hi: "स्टाफ ने {order} का यह अनुरोध मंज़ूर नहीं किया। आप किसी व्यक्ति से बात कर सकते हैं।"
+  mr: "कर्मचाऱ्यांनी {order} ची ही विनंती मंजूर केली नाही. तुम्ही व्यक्तीशी बोलू शकता."
+  hinglish: "Staff ne {order} ki yeh request approve nahi ki. Aap kisi insaan se baat kar sakte hain."
+denied:
+  en: "I cannot do that for {order} under our policy. You can ask to talk to a person."
+  hi: "हमारी नीति के अनुसार {order} के लिए यह नहीं हो सकता। आप किसी व्यक्ति से बात कर सकते हैं।"
+  mr: "आमच्या धोरणानुसार {order} साठी हे शक्य नाही. तुम्ही व्यक्तीशी बोलू शकता."
+  hinglish: "Hamari policy ke hisaab se {order} ke liye yeh nahi ho sakta. Aap kisi insaan se baat kar sakte hain."
+escalated:
+  en: "I am handing this over to a colleague, who will reply to you here. Ticket: {ref}."
+  hi: "यह मामला हमारे सहकर्मी को सौंपा गया है, वे यहीं जवाब देंगे। टिकट: {ref}।"
+  mr: "हे प्रकरण आमच्या सहकाऱ्याकडे सोपवले आहे, ते इथेच उत्तर देतील. तिकीट: {ref}."
+  hinglish: "Yeh hamare colleague ko de diya hai, woh yahin reply karenge. Ticket: {ref}."
+repeat:
+  en: "This was already passed to a colleague ({ref})."
+  hi: "यह पहले ही सहकर्मी को सौंपा जा चुका है ({ref})।"
+  mr: "हे आधीच सहकाऱ्याकडे सोपवले आहे ({ref})."
+  hinglish: "Yeh pehle hi colleague ko diya ja chuka hai ({ref})."
+order:
+  en: "Order {order}: {status}."
+  hi: "ऑर्डर {order}: {status}।"
+  mr: "ऑर्डर {order}: {status}."
+  hinglish: "Order {order}: {status}."
+shipment:
+  en: "{courier}, tracking {trk}: {status}, expected {due}."
+  hi: "{courier}, ट्रैकिंग {trk}: {status}, अनुमानित तारीख {due}।"
+  mr: "{courier}, ट्रॅकिंग {trk}: {status}, अपेक्षित तारीख {due}."
+  hinglish: "{courier}, tracking {trk}: {status}, expected {due}."
+payment:
+  en: "Payment {payment} ({amount}): {status}."
+  hi: "पेमेंट {payment} ({amount}): {status}।"
+  mr: "पेमेंट {payment} ({amount}): {status}."
+  hinglish: "Payment {payment} ({amount}): {status}."
+status.payment_failed: {en: "not confirmed", hi: "पुष्टि नहीं हुई", mr: "निश्चित झाली नाही", hinglish: "confirm nahi hua"}
+status.confirmed: {en: "confirmed", hi: "पुष्टि हो गई (confirmed)", mr: "निश्चित झाली (confirmed)", hinglish: "confirmed"}
+status.packed: {en: "packed", hi: "पैक हो चुका है", mr: "पॅक (packed) झाली", hinglish: "packed"}
+status.shipped: {en: "shipped", hi: "भेज दिया गया", mr: "पाठवली आहे", hinglish: "shipped"}
+status.delivered: {en: "delivered", hi: "डिलीवर हो गया", mr: "पोहोचवली", hinglish: "delivered"}
+status.cancelled: {en: "cancelled", hi: "रद्द", mr: "रद्द", hinglish: "cancelled"}
+ship.in_transit: {en: "on the way", hi: "रास्ते में", mr: "वाटेत", hinglish: "raaste mein"}
+ship.out_for_delivery: {en: "out for delivery", hi: "आज डिलीवरी पर", mr: "आज डिलिव्हरीसाठी निघाली", hinglish: "out for delivery"}
+ship.delivered: {en: "delivered", hi: "डिलीवर", mr: "पोहोचवली", hinglish: "delivered"}
+ship.lost: {en: "lost by the courier", hi: "कूरियर से खो गया", mr: "कुरियरकडून हरवली", hinglish: "courier se kho gaya"}
+pay.captured: {en: "received", hi: "प्राप्त", mr: "मिळाले", hinglish: "received"}
+pay.failed: {en: "failed, no money was received", hi: "फेल (failed), पैसा नहीं मिला", mr: "अयशस्वी (failed), पैसे मिळाले नाहीत", hinglish: "failed, paisa nahi mila"}
+pay.pending: {en: "pending", hi: "लंबित (pending)", mr: "प्रलंबित (pending)", hinglish: "pending"}
+no_orders:
+  en: "How can I help? Please share your order number."
+  hi: "मैं कैसे मदद करूँ? कृपया ऑर्डर नंबर बताएँ।"
+  mr: "मी कशी मदत करू? कृपया ऑर्डर क्रमांक सांगा."
+  hinglish: "Main kaise help karu? Please order number batao."
+llm_down:
+  en: "I could not process this fully, so I have passed it to a colleague. Meanwhile:"
+  hi: "मैं इसे पूरा नहीं कर सका, इसलिए सहकर्मी को दिया है। तब तक:"
+  mr: "मला हे पूर्ण करता आले नाही, म्हणून सहकाऱ्याकडे दिले आहे. तोपर्यंत:"
+  hinglish: "Main ise poora nahi kar paya, isliye colleague ko diya hai. Tab tak:"

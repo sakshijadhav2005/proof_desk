@@ -1,0 +1,94 @@
+# Expands a query before full-text search only; dense search is multilingual already.
+# The policies are in English, so without this, full-text search finds nothing for Hindi or
+# Marathi. The learning loop may propose changes to this file (week 5).
+#
+# General support vocabulary. Never add a term because a query in the TEST split failed.
+paise: money payment
+paisa: money payment
+rupaye: money
+wapas: return refund
+vapas: return refund
+lauta: return
+toota: damaged breakage
+tuta: damaged breakage
+tooti: damaged breakage
+galat: wrong
+khota: wrong
+kho: lost
+gum: lost
+der: late
+late: late delay
+do baar: twice duplicate
+dobara: again replacement
+badal: change replacement
+badli: replacement
+kat gaye: payment captured deduction
+kat gaya: payment captured deduction
+nahi mila: not received
+nahi mili: not received
+insaan: human person
+bank: bank
+pata: address
+cancel: cancelled
+shipping: shipping
+parcel: parcel
+kitne din: days
+पैसे: money payment
+पैसा: money payment
+रुपये: money
+रिफंड: refund
+परतावा: refund
+वापस: return refund
+वापसी: return
+परत: return refund
+लौटाना: return
+टूटा: damaged breakage
+टूटी: damaged breakage
+तुटलेली: damaged breakage
+तुटलेले: damaged breakage
+खराब: damaged faulty
+गलत: wrong
+चुकीची: wrong
+चुकीचे: wrong
+खो: lost
+हरवले: lost
+हरवला: lost
+हरवली: lost
+देर: late
+उशीर: late
+दो बार: twice duplicate
+दोनदा: twice duplicate
+दोबारा: again replacement
+बदलकर: replacement
+बदलून: replacement
+बदल: change
+कट गए: payment captured deduction
+कापले: payment captured deduction
+नहीं मिला: not received
+मिळाले नाही: not received
+मिळाला नाही: not received
+इंसान: human person
+माणूस: human person
+माणसाशी: human person
+पता: address
+पत्ता: address
+रद्द: cancelled
+कैंसिल: cancelled
+शिपिंग: shipping
+डिलीवरी: delivery
+डिलिव्हरी: delivery
+पार्सल: parcel
+फोटो: photo
+कूरियर: courier
+कुरियर: courier
+बैंक: bank
+बँक: bank
+ट्रैकिंग: tracking
+ट्रॅकिंग: tracking
+कितने दिन: days
+किती दिवस: days
+दिवसात: days
+मंज़ूरी: approval staff
+मंजुरी: approval staff
+नकद: cash
+रोख: cash

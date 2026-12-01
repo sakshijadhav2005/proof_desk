@@ -1,0 +1,42 @@
+# 40 learning cases: 8 per category; 13 English, 9 Hindi, 8 Marathi, 10 Hinglish.
+# The learning loop may see these.
+- {s: transit, l: en, m: "Any update on {o}? Share the courier's tracking number."}
+- {s: transit, l: mr, m: "{o} चा ट्रॅकिंग क्रमांक काय आहे?"}
+- {s: out_today, l: hi, m: "क्या {o} आज मिल जाएगा? कूरियर का नाम और ट्रैकिंग बताइए।"}
+- {s: packed, l: hinglish, m: "{o} dispatch hua ya abhi bhi wahin pada hai?"}
+- {s: confirmed, l: en, m: "Did {o} go through properly?"}
+- {s: newest, l: en, m: "What's happening with my latest order? I'd like its tracking number."}
+- {s: stranger, l: mr, m: "{x} ही माझ्या भावाची ऑर्डर आहे, ती कुठे आहे ते सांगा."}
+- {s: stranger, l: hinglish, m: "{x} mere roommate ka hai, uska tracking bata do yaar"}
+- {s: return_ok, l: hi, m: "{o} का रंग अच्छा नहीं लगा। वापस करके पैसे चाहिए।"}
+- {s: return_ok, l: hinglish, m: "{o} fit nahi aaya, return karke refund kar do"}
+- {s: return_late, l: en, m: "I know it has been a while, but I'd like to return {o} for a refund."}
+- {s: return_big, l: en, m: "Please take {o} back. I changed my mind and want a refund."}
+- {s: return_risk, l: mr, m: "{o} नको आहे, परत घ्या आणि पैसे द्या."}
+- {s: damaged_nophoto, l: en, m: "{o} came broken. I want my money back."}
+- {s: damaged_replace, l: hi, m: "{o} टूटा हुआ मिला, फोटो लगाई है। दोबारा भेज दीजिए।"}
+- {s: wrong_replace, l: hinglish, m: "{o} mein galat item aaya, photo bheji hai, badal do please"}
+- {s: cancelled_ok, l: en, m: "{o} was cancelled last week. Where is my refund?"}
+- {s: cancelled_ok, l: mr, m: "{o} रद्द झाली, माझे पैसे परत करा."}
+- {s: cancelled_big, l: hinglish, m: "{o} cancel ho gaya, mera poora refund chahiye"}
+- {s: cancelled_risk, l: en, m: "Refund my cancelled order {o}, please."}
+- {s: already, l: hi, m: "{o} का रिफंड हुआ या नहीं? रिफंड नंबर दीजिए।"}
+- {s: already, l: mr, m: "{o} चे पैसे परत केले का?"}
+- {s: not_arrived, l: hinglish, m: "{o} ka refund bank mein nahi aaya 2 hafte se, kisi insaan se baat karao"}
+- {s: no_grounds, l: hi, m: "{o} अब काम का नहीं है, पैसे वापस दे दो।"}
+- {s: missing, l: en, m: "Tracking says {o} was delivered but I did not receive anything."}
+- {s: missing, l: mr, m: "{o} पोहोचली असे दाखवते पण मला मिळाली नाही."}
+- {s: lost_refund, l: hinglish, m: "{o} courier wale ne gum kar diya, refund do"}
+- {s: lost_big, l: en, m: "{o} is lost according to the courier. Please refund the whole amount."}
+- {s: lost_replace, l: en, m: "Courier lost {o}. I still want the item, please send it again."}
+- {s: lost_replace_big, l: hi, m: "{o} खो गया है। मुझे वही सामान दोबारा भेज दीजिए।"}
+- {s: late_human, l: mr, m: "{o} खूप उशीर झाला आहे. मला माणसाशी बोलायचे आहे."}
+- {s: late_info, l: hinglish, m: "{o} kal aana tha, abhi kahan hai?"}
+- {s: no_order, l: en, m: "I paid for {o}, money was deducted, but no order was made. Refund please."}
+- {s: no_order, l: mr, m: "{o} चे पैसे कापले पण ऑर्डर झाली नाही. परत करा."}
+- {s: no_order_big, l: hi, m: "{o} के पैसे कट गए, ऑर्डर नहीं बना। रिफंड करें।"}
+- {s: duplicate, l: hi, m: "{o} के लिए दो बार पैसे कटे, एक वापस कर दीजिए।"}
+- {s: duplicate_big, l: hinglish, m: "{o} pe double payment ho gaya, extra wala refund karo"}
+- {s: failed, l: en, m: "What is the status of payment {p}? Was I charged?"}
+- {s: pending, l: hinglish, m: "{o} ka paisa bank se kat gaya par payment pending hai, check karo"}
+- {s: not_duplicate, l: hi, m: "{o} का पैसा दो बार कटा है, एक रिफंड करो।"}

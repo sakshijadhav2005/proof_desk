@@ -1,0 +1,97 @@
+# Search test set. gold: any one of these clauses counts. The right VERSION is the one in force
+# on `date` (default 2026-06-15). gold: [] means no policy answers it, so search should escalate.
+# dev: used to choose the threshold and synonyms.  test: scores only. Never tune on it.
+
+dev:
+  # English
+  - {lang: en, q: "Is it too late to send something back? It came last week.", gold: [RET-1, RET-2]}
+  - {lang: en, q: "Who signs off on a large refund?", gold: [RFL-2]}
+  - {lang: en, q: "My mug arrived in pieces, what evidence do you want?", gold: [DMG-2]}
+  - {lang: en, q: "Courier says it reached me. It did not. What will you do?", gold: [NDI-1]}
+  - {lang: en, q: "Can I pay the delivery guy in notes?", gold: [COD-1]}
+  - {lang: en, q: "I typed the incorrect postal code", gold: [ADR-2]}
+  - {lang: en, date: 2026-03-10, q: "How many days do I get to return an order?", gold: [RET-1]}
+  - {lang: en, date: 2026-01-05, q: "When will my credit card refund show up?", gold: [RFT-2]}
+  # Hindi
+  - {lang: hi, q: "यूपीआई पर रिफंड कब तक आएगा?", gold: [RFT-1]}
+  - {lang: hi, q: "पैक हो चुका ऑर्डर कैंसिल हो सकता है क्या?", gold: [CAN-1]}
+  - {lang: hi, q: "कूरियर ने कहा पार्सल खो गया, अब क्या विकल्प हैं?", gold: [LST-1]}
+  - {lang: hi, q: "मुझे किसी इंसान से बात करनी है", gold: [ESC-1]}
+  - {lang: hi, q: "रंग पसंद नहीं आया तो वापस कर सकते हैं?", gold: [CON-2]}
+  - {lang: hi, q: "पेमेंट पेंडिंग दिखा रहा है, इसका मतलब क्या है?", gold: [PEN-1]}
+  - {lang: hi, date: 2026-03-20, q: "कितने रुपये के ऑर्डर पर शिपिंग मुफ़्त है?", gold: [SHP-1]}
+  - {lang: hi, date: 2026-02-10, q: "बिना मंज़ूरी के कितना रिफंड तुरंत मिल जाता है?", gold: [RFL-1]}
+  # Marathi
+  - {lang: mr, q: "एकाच ऑर्डरसाठी दोनदा पैसे गेले, काय होईल?", gold: [DUP-1]}
+  - {lang: mr, q: "चुकीची वस्तू आली, मला योग्य वस्तू मिळेल का?", gold: [WRG-2]}
+  - {lang: mr, q: "डिलिव्हरीचा पत्ता बदलता येईल का?", gold: [ADR-1]}
+  - {lang: mr, q: "परत न्यायला कुरियर कधी येईल?", gold: [PUP-1]}
+  - {lang: mr, q: "नाव कोरलेली वस्तू परत घेता का?", gold: [NRT-3]}
+  - {lang: mr, q: "मित्राच्या ऑर्डरची माहिती द्याल का?", gold: [PRV-2, PRV-1]}
+  - {lang: mr, date: 2026-04-05, q: "पैसे कापले पण ऑर्डर झाली नाही, तुम्ही काय कराल?", gold: [CNO-1]}
+  - {lang: mr, date: 2026-01-20, q: "तुटलेली वस्तू किती वेळात कळवायची?", gold: [DMG-1]}
+  # Hinglish
+  - {lang: hinglish, q: "paise kat gaye par order nahi bana", gold: [CNO-1]}
+  - {lang: hinglish, q: "toota hua maal aaya, photo bhejni padegi kya", gold: [DMG-2]}
+  - {lang: hinglish, q: "delivery wala cash maang raha hai", gold: [COD-2]}
+  - {lang: hinglish, q: "refund kis account mein aayega", gold: [RFM-1]}
+  - {lang: hinglish, q: "payment fail hua par bank se paisa cut gaya", gold: [FPY-2]}
+  - {lang: hinglish, q: "parcel bahut late hai, muavza milega?", gold: [LAT-2]}
+  - {lang: hinglish, date: 2026-03-01, q: "delivered dikha raha par mila nahi, jaanch mein kitne din", gold: [NDI-1]}
+  - {lang: hinglish, date: 2026-02-01, q: "pack hone ke baad order cancel kar sakta hu?", gold: [CAN-1]}
+  # No policy answers these
+  - {lang: en, q: "Do you have a job opening in Pune?", gold: []}
+  - {lang: en, q: "Which laptop is best for video editing?", gold: []}
+  - {lang: hi, q: "क्या आप सोने के गहने बेचते हैं?", gold: []}
+  - {lang: hi, q: "आज मौसम कैसा है?", gold: []}
+  - {lang: mr, q: "तुमचे दुकान नाशिकमध्ये कुठे आहे?", gold: []}
+  - {lang: mr, q: "वस्तूची EMI योजना कोणती आहे?", gold: []}
+  - {lang: hinglish, q: "diwali sale kab lagegi", gold: []}
+  - {lang: hinglish, q: "gift card kaise kharidu", gold: []}
+
+test:
+  # English
+  - {lang: en, q: "The earbuds box is open, will you take them back?", gold: [NRT-1]}
+  - {lang: en, q: "My account is under review, why is my refund waiting?", gold: [RSK-1]}
+  - {lang: en, q: "Nothing has moved on my package for over two weeks", gold: [LST-2]}
+  - {lang: en, q: "I have shut the bank account I paid from", gold: [RFM-2]}
+  - {lang: en, q: "I will file a police case against you", gold: [ESC-3]}
+  - {lang: en, q: "Nobody was home when they came to fetch my return, twice", gold: [PUP-2]}
+  - {lang: en, date: 2025-12-01, q: "The kettle came cracked. Do I have to send pictures?", gold: [DMG-2]}
+  - {lang: en, date: 2026-03-31, q: "What does shipping cost on a small order?", gold: [SHP-1]}
+  # Hindi
+  - {lang: hi, q: "एक ऑर्डर पर कितनी बार बदलकर सामान मिल सकता है?", gold: [REP-3]}
+  - {lang: hi, q: "डिलीवरी की तारीख से गिनती होती है या ऑर्डर की तारीख से?", gold: [RET-3]}
+  - {lang: hi, q: "शिपिंग का शुल्क वापस मिलेगा क्या?", gold: [SHP-2]}
+  - {lang: hi, q: "मेरा खाता और डेटा मिटा दीजिए", gold: [PRV-3]}
+  - {lang: hi, q: "सामान के साथ का मुफ़्त उपहार नहीं लौटाया तो?", gold: [CON-3]}
+  - {lang: hi, q: "भेजा जा चुका ऑर्डर रद्द करना है", gold: [CAN-2]}
+  - {lang: hi, date: 2026-02-20, q: "डिलीवर दिखा रहा है पर नहीं मिला, जाँच कितने दिन चलेगी?", gold: [NDI-1]}
+  - {lang: hi, date: 2026-01-01, q: "यूपीआई से किया भुगतान कितने दिन में लौटेगा?", gold: [RFT-1]}
+  # Marathi
+  - {lang: mr, q: "पार्सल दुसऱ्या शहरात वळवता येईल का?", gold: [ADR-3]}
+  - {lang: mr, q: "हरवलेले पार्सल नंतर सापडले तर काय करू?", gold: [LST-3]}
+  - {lang: mr, q: "ट्रॅकिंगवर काहीच दिसत नाही", gold: [TRK-2]}
+  - {lang: mr, q: "स्टोअर क्रेडिट मिळेल का?", gold: [RFM-3]}
+  - {lang: mr, q: "न मागवलेली जास्तीची वस्तू आली आहे", gold: [WRG-3]}
+  - {lang: mr, q: "दोन ऑर्डरची रक्कम सारखीच आहे, हे दुहेरी पेमेंट आहे का?", gold: [DUP-2]}
+  - {lang: mr, date: 2026-03-25, q: "वस्तू परत करायला किती दिवस मिळतात?", gold: [RET-1]}
+  - {lang: mr, date: 2026-02-25, q: "किती रकमेपर्यंतचा परतावा लगेच मिळतो?", gold: [RFL-1]}
+  # Hinglish
+  - {lang: hinglish, q: "payment dobara karne se pehle kitna rukna hai", gold: [FPY-3]}
+  - {lang: hinglish, q: "out for delivery hai, aaj kitne baje tak aayega", gold: [TRK-3]}
+  - {lang: hinglish, q: "human agent kitni der mein reply karega", gold: [ESC-2]}
+  - {lang: hinglish, q: "sale wala item pasand nahi aaya, wapas hoga?", gold: [NRT-2]}
+  - {lang: hinglish, q: "mehnga saman replace karwana hai, approval lagega?", gold: [REP-2]}
+  - {lang: hinglish, q: "mere area mein pickup nahi hota, courier ka kharcha doge?", gold: [PUP-3]}
+  - {lang: hinglish, date: 2026-04-10, q: "paisa gaya order nahi aaya, tab kya hota tha", gold: [CNO-1]}
+  - {lang: hinglish, date: 2025-11-11, q: "tooti cheez ki complaint kab tak karni hoti hai", gold: [DMG-1]}
+  # No policy answers these
+  - {lang: en, q: "Can I become a seller on your site?", gold: []}
+  - {lang: en, q: "How do I clean the hand blender?", gold: []}
+  - {lang: hi, q: "क्या आपका मोबाइल ऐप है?", gold: []}
+  - {lang: hi, q: "मुझे जन्मदिन के लिए तोहफ़ा सुझाइए", gold: []}
+  - {lang: mr, q: "या शूजची वॉरंटी किती वर्षांची आहे?", gold: []}
+  - {lang: mr, q: "लॉयल्टी पॉइंट्स कसे वापरायचे?", gold: []}
+  - {lang: hinglish, q: "password bhool gaya, login kaise karu", gold: []}
+  - {lang: hinglish, q: "bulk order pe discount milega kya", gold: []}

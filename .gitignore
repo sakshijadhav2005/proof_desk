@@ -1,0 +1,12 @@
+.venv/
+.cache/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+.ruff_cache/
+evals/reports/*.json
+node_modules/
+web/dist/
+web/demo-output/
+evals/reports/*.csv
