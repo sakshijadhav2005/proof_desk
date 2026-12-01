@@ -8,7 +8,7 @@ from anthropic import transform_schema
 
 from app.actions.gateway import FakeGateway
 from app.agent.graph import Agent, TurnInput
-from app.agent.llm import AnthropicLLM, LLMError
+from app.agent.llm import AnthropicLLM, LLMError, LocalLLM
 from app.agent.planner import LLMPlanner, Plan, Reply
 from app.learning.loop import DRAFT_SCHEMA
 from app.rag.policies import ingest, load_policies
@@ -115,3 +115,29 @@ def test_budget_stops_calls():
     b.complete_json("s", "u", {})  # 0.006 each, so the second one crosses the cap
     with pytest.raises(BudgetSpent):
         b.complete_json("s", "u", {})
+
+
+def local(answer, finish="stop", status=200):
+    import httpx as plain
+
+    def handler(request):
+        if request.url.path == "/v1/models":
+            return plain.Response(200, json={"data": [{"id": "/models/Tiny-Q4.gguf"}]})
+        return plain.Response(status, json={
+            "choices": [{"finish_reason": finish, "message": {"content": answer}}],
+            "usage": {"prompt_tokens": 5, "completion_tokens": 2}})
+
+    return LocalLLM(client=plain.Client(base_url="http://x",
+                                        transport=plain.MockTransport(handler)))
+
+
+def test_local_model_is_named_and_free():
+    r = local('{"a": 1}').complete_json("s", "u", {})
+    assert (r.data, r.model, r.cost_usd) == ({"a": 1}, "local:Tiny-Q4", 0.0)
+
+
+@pytest.mark.parametrize("kw", [{"answer": "{"}, {"answer": "{}", "finish": "length"},
+                                {"answer": "{}", "status": 500}, {"answer": None}])
+def test_unusable_local_answers_become_llm_errors(kw):
+    with pytest.raises(LLMError):
+        local(**kw).complete_json("s", "u", {})

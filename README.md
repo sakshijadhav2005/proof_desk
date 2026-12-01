@@ -34,7 +34,9 @@ uv run uvicorn app.api.main:app --port 8000
 - Results: http://127.0.0.1:8000/results/
 - Staff: http://127.0.0.1:8000/staff/, any name, password `staff-demo`
 
-It runs on keyword rules until you set `PROOFDESK_PLANNER=claude` and `ANTHROPIC_API_KEY`.
+It runs on keyword rules by default. For a free AI model on your own machine, run
+`powershell -ExecutionPolicy Bypass -File scripts\local_llm.ps1` in another window (3.1 GB, a 4 GB
+GPU is enough) and set `PROOFDESK_PLANNER=local`. `PROOFDESK_PLANNER=claude` uses a paid key.
 Settings are in [docs/deploy.md](docs/deploy.md).
 
 ## Test and measure
@@ -43,8 +45,8 @@ Settings are in [docs/deploy.md](docs/deploy.md).
 uv run pytest
 uv run python -m evals.baseline --controls-only                  # free
 uv run python -m evals.baseline --controls-only --split attack
-uv run python -m evals.baseline --limit 5 --max-usd 1            # first paid run, capped
-uv run python -m evals.baseline --max-usd 20                     # LLM systems on all 60
+uv run python -m evals.baseline --limit 5                        # quick sample, local model
+uv run python -m evals.baseline                                  # every system, local model
 uv run python -m evals.baseline --split hidden --final           # final scores only
 uv run python -m evals.publish                                   # refresh the results page
 uv run python -m evals.language_review                           # sheet for fluent speakers

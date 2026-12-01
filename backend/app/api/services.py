@@ -14,7 +14,7 @@ from psycopg.types.json import Jsonb
 from app.actions.gateway import FakeGateway, Gateway, RazorpayGateway
 from app.actions.runner import ActionRunner
 from app.agent.graph import MAX_MESSAGE, Agent, TurnInput
-from app.agent.llm import AnthropicLLM, LLMError
+from app.agent.llm import LLM, AnthropicLLM, LLMError, LocalLLM
 from app.agent.masking import mask_pii
 from app.agent.offline import OfflinePlanner
 from app.agent.planner import LLMPlanner, Planner, say
@@ -49,11 +49,11 @@ class Services:
     secure_cookies: bool = False
     origins: set[str] = field(default_factory=set)
     embedder: object = None
-    llm: AnthropicLLM | None = None
+    llm: LLM | None = None
 
 
 def from_env() -> Services:
-    """Planner: PROOFDESK_PLANNER=rules (default, no key) or claude.
+    """Planner: PROOFDESK_PLANNER=rules (default), local (free, llama.cpp) or claude (paid).
     Search: PROOFDESK_SEARCH=fulltext (default, no models) or rerank."""
     env = os.environ.get
     production = env("PROOFDESK_ENV") == "production"
@@ -69,8 +69,13 @@ def from_env() -> Services:
         from app.rag.models import load_models
 
         embedder, reranker = load_models()
-    if env("PROOFDESK_PLANNER", "rules") == "claude":
+    planner = env("PROOFDESK_PLANNER", "rules")
+    if planner not in ("rules", "local", "claude"):
+        raise SystemExit("PROOFDESK_PLANNER must be rules, local or claude")
+    if planner == "claude":
         llm = AnthropicLLM()
+    elif planner == "local":
+        llm = LocalLLM()
     key, secret = env("RAZORPAY_KEY_ID"), env("RAZORPAY_KEY_SECRET")
     return Services(
         gateway=RazorpayGateway(key, secret) if key and secret else FakeGateway(),

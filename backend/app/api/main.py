@@ -407,7 +407,7 @@ def _staff_routes(app: FastAPI) -> None:
     @app.post("/api/staff/corrections/{correction_id}/draft")
     def draft(correction_id: int, name: Staff, conn: Conn, svc: Svc):
         if svc.llm is None:
-            raise s.ServiceError(409, "Drafting needs a Claude key. Write the fix yourself.")
+            raise s.ServiceError(409, "Drafting needs an AI model. Write the fix yourself.")
         if s.spent_today(conn) >= svc.daily_spend_usd:
             raise s.ServiceError(429, "Today's spending limit is reached.")
         return loop.draft_fix(conn, svc.llm, correction_id)

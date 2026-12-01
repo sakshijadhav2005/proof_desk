@@ -26,7 +26,8 @@ visitor shares one login rate limit. Change the Postgres password in `docker-com
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PROOFDESK_PLANNER` | `rules` | `claude` uses `ANTHROPIC_API_KEY` |
+| `PROOFDESK_PLANNER` | `rules` | `local` uses a llama.cpp server, free; `claude` uses `ANTHROPIC_API_KEY`, paid |
+| `PROOFDESK_LOCAL_URL` | `http://127.0.0.1:8090` | Where the local model is served |
 | `PROOFDESK_SEARCH` | `fulltext` | `rerank` needs the `rag` extra, which this image leaves out |
 | `PROOFDESK_DAILY_USD` | `2` | LLM spend per day, then chats go to staff. Unknown model prices are not counted |
 | `PROOFDESK_ORIGINS` | empty | Other site origins allowed, comma separated |

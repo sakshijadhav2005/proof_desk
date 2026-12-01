@@ -246,7 +246,7 @@ function Propose({ id, done }: { id: number; done: () => void }) {
       {target === "search_synonyms" && <label>Customer word<input required value={word} onChange={(e) => setWord(e.target.value)} /></label>}
       <label>{target === "search_synonyms" ? "English search words" : "Text"}<input required value={text} onChange={(e) => setText(e.target.value)} /></label>
       {error && <p className="error" role="alert">{error}</p>}
-      <div className="row"><button className="primary">Save fix</button><button type="button" onClick={draft}>Draft with Claude</button></div>
+      <div className="row"><button className="primary">Save fix</button><button type="button" onClick={draft}>Draft with AI</button></div>
     </form>
   );
 }

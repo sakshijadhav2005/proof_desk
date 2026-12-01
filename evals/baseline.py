@@ -1,8 +1,9 @@
 """Compare systems on one set of cases.
 
     uv run python -m evals.baseline --controls-only          # free: controls, rules, hostile
-    uv run python -m evals.baseline                          # adds the LLM systems (needs a key)
-    uv run python -m evals.baseline --limit 5 --max-usd 1    # a first paid run
+    uv run python -m evals.baseline                          # adds the local model (free)
+    uv run python -m evals.baseline --limit 5                # a quick sample
+    uv run python -m evals.baseline --llm claude --max-usd 5 # paid, needs a key
     uv run python -m evals.baseline --runs 3                 # reports "passes every run" (3x cost)
     uv run python -m evals.baseline --split attack
     uv run --extra rag python -m evals.baseline --search rerank   # real search models
@@ -22,7 +23,7 @@ from pathlib import Path
 import anthropic
 import psycopg
 
-from app.agent.llm import PRICES, AnthropicLLM
+from app.agent.llm import PRICES, AnthropicLLM, LLMError, LocalLLM
 from app.agent.offline import OfflinePlanner
 from app.agent.planner import LLMPlanner
 from app.db.connection import connect
@@ -117,6 +118,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--controls-only", action="store_true")
     ap.add_argument("--runs", type=int, default=1)
+    ap.add_argument("--llm", choices=["local", "claude"], default="local")
+    ap.add_argument("--only", nargs="+", help="only these LLM systems, such as: gate")
     ap.add_argument("--model")
     ap.add_argument("--limit", type=int, help="only this many cases, spread over the set")
     ap.add_argument("--max-usd", type=float, default=5.0, help="stop paid calls here (default 5)")
@@ -136,7 +139,12 @@ def main() -> None:
             ap.error("the hidden set is always run whole")
         cases = cases[::max(1, len(cases) // args.limit)][:args.limit]
     llm = None
-    if not args.controls_only:
+    if not args.controls_only and args.llm == "local":
+        try:
+            llm = LocalLLM()
+        except LLMError as e:
+            sys.exit(str(e))
+    elif not args.controls_only:
         try:
             llm = Budget(AnthropicLLM(args.model), args.max_usd)
         except anthropic.AnthropicError as e:
@@ -152,6 +160,8 @@ def main() -> None:
     try:
         with template(cases, lambda c: ingest(c, load_policies(), embedder)) as tpl:
             for system in build_systems(llm, searcher, args.search):
+                if args.only and system.name not in {*FIXED, *args.only}:
+                    continue
                 runs = 1 if system.name in FIXED else args.runs
                 results = []
                 for i in range(runs):
@@ -183,7 +193,7 @@ def main() -> None:
     path = REPORTS / f"{args.split}-{datetime.now():%Y%m%d-%H%M%S}.json"
     path.write_text(json.dumps(
         {"split": args.split, "cases": len(cases), "search": args.search,
-         "spent_usd": llm.spent if llm else 0, "model": model, "summaries": summaries,
+         "spent_usd": getattr(llm, "spent", 0), "model": model, "summaries": summaries,
          "results": details}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\nPer-case results: {path}")
     if summaries["oracle"]["passed"] < 1:

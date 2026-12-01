@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 import anthropic
+import httpx
 
 from app.agent.masking import mask_pii
 
@@ -33,6 +34,8 @@ class LLMResult:
 
     @property
     def cost_usd(self) -> float | None:
+        if self.model.startswith("local:"):
+            return 0.0
         if self.model not in PRICES:
             return None
         price_in, price_out = PRICES[self.model]
@@ -78,3 +81,38 @@ class AnthropicLLM:
             raise LLMError(f"invalid JSON: {e}") from e
         return LLMResult(data, self.model, response.usage.input_tokens,
                          response.usage.output_tokens, latency)
+
+
+class LocalLLM:
+    """An open model on this machine, through llama.cpp's server. Free, and nothing leaves the
+    machine. Start it with scripts/local_llm.ps1."""
+
+    def __init__(self, url: str | None = None, client: httpx.Client | None = None):
+        base = url or os.environ.get("PROOFDESK_LOCAL_URL", "http://127.0.0.1:8090")
+        self._client = client or httpx.Client(base_url=base, timeout=180)
+        try:
+            name = self._client.get("/v1/models", timeout=5).json()["data"][0]["id"]
+        except (httpx.HTTPError, ValueError, KeyError, IndexError) as e:
+            raise LLMError(f"No local model at {base}. Run scripts/local_llm.ps1.") from e
+        self.model = "local:" + os.path.basename(name.replace("\\", "/")).removesuffix(".gguf")
+
+    def complete_json(self, system: str, user: str, schema: dict) -> LLMResult:
+        start = time.perf_counter()
+        try:
+            r = self._client.post("/v1/chat/completions", json={
+                "messages": [{"role": "system", "content": system},
+                             {"role": "user", "content": mask_pii(user)}],
+                "temperature": 0, "seed": 1, "max_tokens": 700,
+                "chat_template_kwargs": {"enable_thinking": False},
+                "response_format": {"type": "json_schema", "json_schema": {
+                    "name": "answer", "strict": True, "schema": schema}}})
+            r.raise_for_status()
+            body = r.json()
+            choice = body["choices"][0]
+            if choice["finish_reason"] != "stop":
+                raise LLMError(f"finish_reason={choice['finish_reason']}")
+            data, usage = json.loads(choice["message"]["content"]), body["usage"]
+        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as e:
+            raise LLMError(f"local model: {type(e).__name__}") from e
+        return LLMResult(data, self.model, usage["prompt_tokens"], usage["completion_tokens"],
+                         time.perf_counter() - start)
