@@ -53,7 +53,7 @@ class OfflinePlanner:
             if ctx.clauses:
                 top = ctx.clauses[0]
                 return Plan(reply=f"{top.body} [{top.clause_id}]", citations=[top.clause_id],
-                            proposals=[], needs_policy=True)
+                            proposals=[], needs_policy=True, search=[])
             return self._say(say("no_orders", ctx.language))
 
         status, ship = order["status"], (order.get("shipment") or {}).get("status")
@@ -115,10 +115,10 @@ class OfflinePlanner:
 
     @staticmethod
     def _say(text: str) -> Plan:
-        return Plan(reply=text, citations=[], proposals=[], needs_policy=False)
+        return Plan(reply=text, citations=[], proposals=[], needs_policy=False, search=[])
 
     @staticmethod
     def _do(ctx: Context, kind: str, order: dict | None, reason: str) -> Plan:
         p = Proposal(type=kind, order_ref=order and order["order_ref"], payment_ref=None,
                      amount_paise=None, reason=reason, summary=ctx.message[:500])
-        return Plan(reply="", citations=[], proposals=[p], needs_policy=False)
+        return Plan(reply="", citations=[], proposals=[p], needs_policy=False, search=[])

@@ -135,6 +135,19 @@ class PolicySearch:
                      {"on": on, "q": expand(query, self._synonyms), "n": CANDIDATES})
 
 
+def merge(results: list[SearchResult]) -> SearchResult:
+    """Several searches as one: hits in first-found order, the best score of any of them."""
+    seen, hits = set(), []
+    for r in results:
+        for h in r.hits:
+            if h.id not in seen:
+                seen.add(h.id)
+                hits.append(h)
+    scores = [r.best_score for r in results if r.best_score is not None]
+    mode = next((r.mode for r in results if r.hits), results[0].mode)
+    return SearchResult(hits, max(scores) if scores else None, mode)
+
+
 def clauses_by_id(conn: psycopg.Connection, ids: set[str], on: date) -> list[Hit]:
     return _hits(conn, f"{_SELECT} WHERE {_VALID} AND c.clause_id = ANY(%(ids)s)",
                  {"on": on, "ids": list(ids)}) if ids else []

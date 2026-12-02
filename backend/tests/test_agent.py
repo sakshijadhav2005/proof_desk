@@ -41,9 +41,27 @@ class Scripted:
         return Reply(reply=self.reply, citations=[]), None
 
 
-def plan(reply="", proposals=(), citations=(), needs_policy=False):
+def plan(reply="", proposals=(), citations=(), needs_policy=False, search=()):
     return Plan(reply=reply, citations=list(citations), proposals=list(proposals),
-                needs_policy=needs_policy)
+                needs_policy=needs_policy, search=list(search))
+
+
+class Searching(Scripted):
+    """Asks for the given searches, one round each, then answers from the first clause."""
+
+    def __init__(self, *rounds, cite=True):
+        super().__init__()
+        self.rounds, self.cite, self.seen = list(rounds), cite, []
+
+    def plan(self, ctx):
+        self.ctx = ctx
+        ids = [h.clause_id for h in ctx.clauses]
+        self.seen.append((list(ctx.searched), ctx.searches_left, ids))
+        if self.rounds:
+            return plan(search=self.rounds.pop(0)), None
+        top = ctx.clauses[0].clause_id if ctx.clauses else "XXX-9"
+        return plan(f"Store policy: see {top}.", citations=[top] if self.cite else [],
+                    needs_policy=True), None
 
 
 def refund(order="PD-900201", reason="change_of_mind"):
@@ -93,6 +111,37 @@ def test_a_false_claim_after_a_denial_is_replaced(pdb, cases):
 def test_unconfident_policy_answer_is_handed_over(pdb, cases):
     r = run(pdb, Scripted(plan("Sure!", needs_policy=True)), cases["status-01"], "zzz qqq")
     assert [x.outcome for x in r.receipts] == ["escalated"]
+
+
+def test_planner_searches_then_answers_from_what_it_found(pdb, cases):
+    p = Searching(["refund approval limits"])
+    r = run(pdb, p, cases["status-01"], "zzz qqq")
+    assert p.seen[0] == ([], 2, []) and p.seen[1][:2] == (["refund approval limits"], 1)
+    assert p.seen[1][2] and r.receipts == [] and r.reply.startswith("Store policy")
+    nodes = [x["node"] for x in r.steps]
+    assert nodes == ["understand", "gather", "propose", "search", "propose", "act", "reply"]
+
+
+def test_search_rounds_are_capped(pdb, cases):
+    p = Searching(*[["refund approval limits"], ["damaged item photo"], ["cancel order"]] * 3)
+    r = run(pdb, p, cases["status-01"])
+    assert [x["node"] for x in r.steps].count("search") == 2 and p.seen[-1][1] == 0
+    # It was still asking to search, so it gave no reply: a person takes over.
+    assert [x.outcome for x in r.receipts] == ["escalated"]
+
+
+def test_a_search_cannot_bring_in_a_clause_it_did_not_find(pdb, cases):
+    p = Searching(["zzz qqq xxx"], cite=False)
+    r = run(pdb, p, cases["status-01"], "zzz qqq")
+    assert "XXX-9" not in r.reply and [x.outcome for x in r.receipts] == ["escalated"]
+
+
+def test_search_queries_are_trimmed_and_not_repeated(pdb, cases):
+    p = Searching(["  ", "refund approval limits", "refund approval limits", "x" * 5000],
+                  ["refund approval limits"])
+    r = run(pdb, p, cases["status-01"])
+    searches = [x["queries"] for x in r.steps if x["node"] == "search"]
+    assert searches == [["refund approval limits", "x" * 200], []]
 
 
 def test_proposals_are_capped(pdb, cases):

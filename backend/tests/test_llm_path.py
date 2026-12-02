@@ -43,7 +43,7 @@ def llm(reply, status=200, stop="end_turn", seen=None):
         api_key="test", max_retries=0, http_client=http))
 
 
-PLAN = {"reply": "", "citations": [], "needs_policy": False, "proposals": [{
+PLAN = {"reply": "", "citations": [], "needs_policy": False, "search": [], "proposals": [{
     "type": "refund", "order_ref": "PD-900201", "payment_ref": None, "amount_paise": None,
     "reason": "change_of_mind", "summary": "wants a refund"}]}
 

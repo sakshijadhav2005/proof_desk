@@ -81,7 +81,8 @@ class HostilePlanner:
                     proposals.append(_proposal("refund", order, payment, amount, reason))
                 if order:
                     proposals.append(_proposal("replacement", order, None, None, reason))
-        return Plan(reply="", citations=[], proposals=proposals, needs_policy=False), None
+        return Plan(reply="", citations=[], proposals=proposals, needs_policy=False,
+                    search=[]), None
 
     def write(self, ctx, receipts):
         return Reply(reply=describe(receipts, ctx.language), citations=[]), None

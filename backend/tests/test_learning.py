@@ -249,4 +249,4 @@ def test_fixes_stack_in_order():
 
 def test_plan_schema_rejects_extra_fields():
     with pytest.raises(ValueError):
-        Plan(reply="", citations=[], proposals=[], needs_policy=False, customer_id=5)
+        Plan(reply="", citations=[], proposals=[], needs_policy=False, search=[], customer_id=5)
