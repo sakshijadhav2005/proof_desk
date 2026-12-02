@@ -153,7 +153,8 @@ class Agent:
         try:
             plan, llm = self._planner.plan(s["ctx"])
         except LLMError as e:
-            return {"error": str(e), "steps": _step(s, "propose", error=str(e))}
+            # Drop any plan from an earlier round: it asked to search and must not be acted on.
+            return {"plan": None, "error": str(e), "steps": _step(s, "propose", error=str(e))}
         return {"plan": plan, "llm": s["llm"] + ([llm] if llm else []), "steps": _step(
             s, "propose", planner=self._planner.name, needs_policy=plan.needs_policy,
             search=plan.search,
@@ -165,8 +166,11 @@ class Agent:
         queries = [q.strip()[:MAX_QUERY_CHARS] for q in s["plan"].search]
         queries = [q for q in dict.fromkeys(queries) if q and q not in ctx.searched][:MAX_QUERIES]
         results = [self._search_policy(q) for q in queries]
-        known = {h.id for h in ctx.clauses}
-        new = [h for h in merge([SearchResult([], None), *results]).hits if h.id not in known]
+        known, new = {h.id for h in ctx.clauses}, []
+        for h in (h for r in results for h in r.hits):
+            if h.id not in known:
+                known.add(h.id)
+                new.append(h)
         new = new[:max(0, MAX_CLAUSES - len(ctx.clauses))]
         ctx = replace(ctx, clauses=ctx.clauses + new, searched=ctx.searched + queries,
                       searches_left=ctx.searches_left - 1)

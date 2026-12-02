@@ -47,11 +47,12 @@ def plan(reply="", proposals=(), citations=(), needs_policy=False, search=()):
 
 
 class Searching(Scripted):
-    """Asks for the given searches, one round each, then answers from the first clause."""
+    """Asks for the given searches, one round each, then answers citing the first clause found,
+    or `cite` when given. With fail=True the call after the searches fails instead."""
 
-    def __init__(self, *rounds, cite=True):
+    def __init__(self, *rounds, cite=None, fail=False):
         super().__init__()
-        self.rounds, self.cite, self.seen = list(rounds), cite, []
+        self.rounds, self.cite, self.failing, self.seen = list(rounds), cite, fail, []
 
     def plan(self, ctx):
         self.ctx = ctx
@@ -59,9 +60,10 @@ class Searching(Scripted):
         self.seen.append((list(ctx.searched), ctx.searches_left, ids))
         if self.rounds:
             return plan(search=self.rounds.pop(0)), None
-        top = ctx.clauses[0].clause_id if ctx.clauses else "XXX-9"
-        return plan(f"Store policy: see {top}.", citations=[top] if self.cite else [],
-                    needs_policy=True), None
+        if self.failing:
+            raise LLMError("down")
+        top = self.cite or ctx.clauses[0].clause_id
+        return plan(f"Store policy: see {top}.", citations=[top], needs_policy=True), None
 
 
 def refund(order="PD-900201", reason="change_of_mind"):
@@ -130,10 +132,20 @@ def test_search_rounds_are_capped(pdb, cases):
     assert [x.outcome for x in r.receipts] == ["escalated"]
 
 
-def test_a_search_cannot_bring_in_a_clause_it_did_not_find(pdb, cases):
-    p = Searching(["zzz qqq xxx"], cite=False)
+def test_a_reply_cannot_cite_a_clause_no_search_found(pdb, cases):
+    p = Searching(["refund approval limits"], cite="XXX-9")
     r = run(pdb, p, cases["status-01"], "zzz qqq")
-    assert "XXX-9" not in r.reply and [x.outcome for x in r.receipts] == ["escalated"]
+    # The search was confident, so only the citation check can stop this reply.
+    assert p.seen[1][2] and "XXX-9" not in r.reply
+    assert [x.outcome for x in r.receipts] == ["escalated"]
+    assert r.steps[-1]["rejected"] == ["cites XXX-9, which was not retrieved"]
+
+
+def test_llm_failure_after_a_search_is_not_a_stale_plan(pdb, cases):
+    r = run(pdb, Searching(["refund approval limits"], fail=True), cases["status-01"])
+    nodes = [x["node"] for x in r.steps]
+    assert nodes == ["understand", "gather", "propose", "search", "propose", "act", "reply"]
+    assert "TRK900101" in r.reply and r.error and count(pdb, "tickets") == 1
 
 
 def test_search_queries_are_trimmed_and_not_repeated(pdb, cases):
