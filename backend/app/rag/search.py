@@ -26,6 +26,8 @@ TOP = 5
 # Below this reranker score, search is not confident and the agent should escalate.
 # Chosen on the dev split only: see docs/search_results.md.
 MIN_SCORE = 0.00007
+# The same for dense search, as cosine similarity.
+MIN_SIMILARITY = 0.0
 
 _SELECT = """SELECT c.id, c.clause_id, v.version, v.policy_key, v.title, c.heading, c.body
              FROM policy_chunks c JOIN policy_versions v ON v.id = c.policy_version_id"""
@@ -51,11 +53,13 @@ class Hit:
 @dataclass(frozen=True)
 class SearchResult:
     hits: list[Hit]
-    best_score: float | None  # reranker score; None for modes without one
+    best_score: float | None  # reranker score or cosine similarity; None for other modes
+    mode: Mode = "rerank"
 
     @property
     def confident(self) -> bool:
-        return bool(self.hits) and (self.best_score is None or self.best_score >= MIN_SCORE)
+        least = MIN_SIMILARITY if self.mode == "dense" else MIN_SCORE
+        return bool(self.hits) and (self.best_score is None or self.best_score >= least)
 
 
 def _words(text: str) -> str:
@@ -98,7 +102,8 @@ class PolicySearch:
         if mode == "fulltext":
             return SearchResult(self._fulltext(conn, query, on)[:TOP], None)
         if mode == "dense":
-            return SearchResult(self._dense(conn, query, on)[:TOP], None)
+            hits = self._dense(conn, query, on)[:TOP]
+            return SearchResult(hits, hits[0].score if hits else None, "dense")
 
         fused = fuse(self._fulltext(conn, query, on), self._dense(conn, query, on))
         if mode == "hybrid":
@@ -114,7 +119,9 @@ class PolicySearch:
     def _dense(self, conn, query: str, on: date | None) -> list[Hit]:
         vector = str(self._embedder.embed([query])[0])
         where = f"WHERE {_VALID}" if on else ""
-        return _hits(conn, f"""{_SELECT} {where}
+        score = ", 1 - (c.embedding <=> %(vec)s::vector) AS score FROM"
+        select = _SELECT.replace(" FROM", score, 1)
+        return _hits(conn, f"""{select} {where}
             ORDER BY c.embedding <=> %(vec)s::vector, c.id LIMIT %(n)s""",
                      {"on": on, "vec": vector, "n": CANDIDATES})
 

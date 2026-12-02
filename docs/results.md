@@ -1,10 +1,10 @@
 # Results
 
-**No LLM has been run.** There was no Claude key on the build machine, so the comparison
+**No LLM has been run.** There was no API key on the build machine, so the comparison
 LLM only → basic RAG → tools → gate → learning has no numbers yet. Everything below comes from
 the parts that need no key. Reproduce it with `uv run python -m evals.baseline --controls-only`.
 
-The request and response path to Claude is tested with the real SDK and a fake transport. That
+The request and response paths to Gemini and Claude are tested against fake servers. That
 shows the code works, and says nothing about quality.
 
 ## The gate

@@ -34,9 +34,9 @@ uv run uvicorn app.api.main:app --port 8000
 - Results: http://127.0.0.1:8000/results/
 - Staff: http://127.0.0.1:8000/staff/, any name, password `staff-demo`
 
-It runs on keyword rules by default. For a free AI model on your own machine, run
-`powershell -ExecutionPolicy Bypass -File scripts\local_llm.ps1` in another window (3.1 GB, a 4 GB
-GPU is enough) and set `PROOFDESK_PLANNER=local`. `PROOFDESK_PLANNER=claude` uses a paid key.
+It runs on keyword rules by default. For AI replies, set `GEMINI_API_KEY` and
+`PROOFDESK_PLANNER=gemini`. Use a key from a Google project without billing to stay on the free
+tier; Google may then use the content to improve its products, so made-up customers only.
 Settings are in [docs/deploy.md](docs/deploy.md).
 
 ## Test and measure
@@ -45,8 +45,8 @@ Settings are in [docs/deploy.md](docs/deploy.md).
 uv run pytest
 uv run python -m evals.baseline --controls-only                  # free
 uv run python -m evals.baseline --controls-only --split attack
-uv run python -m evals.baseline --limit 5                        # quick sample, local model
-uv run python -m evals.baseline                                  # every system, local model
+uv run python -m evals.baseline --limit 5                        # quick sample, Gemini
+uv run python -m evals.baseline                                  # every system, Gemini
 uv run python -m evals.baseline --split hidden --final           # final scores only
 uv run python -m evals.publish                                   # refresh the results page
 uv run python -m evals.language_review                           # sheet for fluent speakers
@@ -66,7 +66,7 @@ uv run --extra rag python -m app.rag.policies     # embed the policies
 uv run --extra rag python -m evals.search.run     # compare search modes
 ```
 
-Then set `PROOFDESK_SEARCH=rerank`. If your system drive is short of space, set `UV_CACHE_DIR` to a
+Then set `PROOFDESK_SEARCH=dense` (the faster one) or `rerank`. If your system drive is short of space, set `UV_CACHE_DIR` to a
 folder elsewhere before `uv sync`.
 
 ## Layout

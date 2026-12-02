@@ -93,6 +93,13 @@ any LLM call. Dense search takes 0.13 s.
 - The reply check reads an amount only when it has a currency marker. A bare "500" is not caught.
 - The test split has now been seen. Changes made because of it need new questions.
 
+## Dense search as an app option
+
+`PROOFDESK_SEARCH=dense` is dense search with the date filter, and leaves the reranker unloaded. Not
+done yet, because the machine ran out of memory: choosing its "not sure" cut-off on dev
+(`MIN_SIMILARITY` is 0.0, so it is off and dense never escalates for lack of a policy), and running
+the `fresh` questions once. Until then the app default stays full-text.
+
 ## To try next, on dev with new test questions
 
 1. Dense plus date filter without full-text or reranking: simpler and 13 times faster.

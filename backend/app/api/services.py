@@ -14,12 +14,13 @@ from psycopg.types.json import Jsonb
 from app.actions.gateway import FakeGateway, Gateway, RazorpayGateway
 from app.actions.runner import ActionRunner
 from app.agent.graph import MAX_MESSAGE, Agent, TurnInput
-from app.agent.llm import LLM, AnthropicLLM, LLMError, LocalLLM
+from app.agent.llm import LLM, AnthropicLLM, GeminiLLM, LLMError
 from app.agent.masking import mask_pii
 from app.agent.offline import OfflinePlanner
 from app.agent.planner import LLMPlanner, Planner, say
 from app.clock import store_now
 from app.learning.fixes import live_config
+from app.rag.models import load_for
 from app.rag.search import Mode, PolicySearch
 
 SESSION_HOURS = 8
@@ -53,29 +54,29 @@ class Services:
 
 
 def from_env() -> Services:
-    """Planner: PROOFDESK_PLANNER=rules (default), local (free, llama.cpp) or claude (paid).
-    Search: PROOFDESK_SEARCH=fulltext (default, no models) or rerank."""
+    """Planner: PROOFDESK_PLANNER=rules (default), gemini (free tier) or claude (paid).
+    Search: PROOFDESK_SEARCH=fulltext (default, no models), dense or rerank."""
     env = os.environ.get
     production = env("PROOFDESK_ENV") == "production"
     code, password = env("PROOFDESK_CUSTOMER_CODE"), env("PROOFDESK_STAFF_PASSWORD")
     if production and (not code or not password or len(password) < 12):
         raise SystemExit("Set PROOFDESK_CUSTOMER_CODE and PROOFDESK_STAFF_PASSWORD "
                          "(12+ characters) in production.")
-    embedder = reranker = llm = None
+    llm = None
     mode: Mode = env("PROOFDESK_SEARCH", "fulltext")
-    if mode not in ("fulltext", "rerank"):
-        raise SystemExit("PROOFDESK_SEARCH must be fulltext or rerank")
-    if mode == "rerank":
-        from app.rag.models import load_models
-
-        embedder, reranker = load_models()
+    if mode not in ("fulltext", "dense", "rerank"):
+        raise SystemExit("PROOFDESK_SEARCH must be fulltext, dense or rerank")
+    embedder, reranker = load_for(mode)
     planner = env("PROOFDESK_PLANNER", "rules")
-    if planner not in ("rules", "local", "claude"):
-        raise SystemExit("PROOFDESK_PLANNER must be rules, local or claude")
+    if planner not in ("rules", "gemini", "claude"):
+        raise SystemExit("PROOFDESK_PLANNER must be rules, gemini or claude")
     if planner == "claude":
         llm = AnthropicLLM()
-    elif planner == "local":
-        llm = LocalLLM()
+    elif planner == "gemini":
+        try:
+            llm = GeminiLLM()
+        except LLMError as e:
+            raise SystemExit(str(e)) from None
     key, secret = env("RAZORPAY_KEY_ID"), env("RAZORPAY_KEY_SECRET")
     return Services(
         gateway=RazorpayGateway(key, secret) if key and secret else FakeGateway(),

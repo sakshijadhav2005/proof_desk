@@ -79,6 +79,13 @@ class BgeReranker(_Bge):
         return out
 
 
+def load_for(mode: str) -> tuple[BgeEmbedder | None, BgeReranker | None]:
+    """Only what a search mode needs. Dense leaves the reranker, 2.3 GB, unloaded."""
+    if mode == "rerank":
+        return load_models()
+    return (BgeEmbedder(), None) if mode == "dense" else (None, None)
+
+
 def load_models() -> tuple[BgeEmbedder, BgeReranker]:
     """Reranker first: on an 8 GB Windows machine, mapping its weights after the embedder is
     loaded can run out of memory (os error 1455)."""

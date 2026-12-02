@@ -64,6 +64,8 @@ def run_case(template_name: str, system: System, case: Case) -> dict:
         start = time.perf_counter()
         out = system.run(conn, case)
         elapsed = time.perf_counter() - start  # includes search, not only the LLM
+        # Waiting for a free quota is not the system's speed, and a saved answer is not instant.
+        elapsed += sum(c.latency_s - c.wall_s for c in out.llm_calls if c.wall_s is not None)
         effects = diff(conn, before)
         g = grade(conn, case, out.reply, effects)
         broken = violations(conn, case.customer_id, old["refunds"], old["replacements"])

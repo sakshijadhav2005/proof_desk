@@ -26,10 +26,10 @@ visitor shares one login rate limit. Change the Postgres password in `docker-com
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PROOFDESK_PLANNER` | `rules` | `local` uses a llama.cpp server, free; `claude` uses `ANTHROPIC_API_KEY`, paid |
-| `PROOFDESK_LOCAL_URL` | `http://127.0.0.1:8090` | Where the local model is served |
-| `PROOFDESK_SEARCH` | `fulltext` | `rerank` needs the `rag` extra, which this image leaves out |
-| `PROOFDESK_DAILY_USD` | `2` | LLM spend per day, then chats go to staff. Unknown model prices are not counted |
+| `PROOFDESK_PLANNER` | `rules` | `gemini` uses `GEMINI_API_KEY`; `claude` uses `ANTHROPIC_API_KEY`, paid |
+| `PROOFDESK_GEMINI_MODEL` | `gemini-3.5-flash-lite` | Any Gemini text model |
+| `PROOFDESK_SEARCH` | `fulltext` | `dense` and `rerank` need the `rag` extra, which this image leaves out, and the policies loaded with embeddings |
+| `PROOFDESK_DAILY_USD` | `2` | LLM spend per day at list prices, then chats go to staff. Unknown model prices are not counted |
 | `PROOFDESK_ORIGINS` | empty | Other site origins allowed, comma separated |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | empty | Test keys only. The seeded payments do not exist in Razorpay, so refunds on them are rejected |
 | `RAZORPAY_WEBHOOK_SECRET` | empty | Webhooks are refused without it |

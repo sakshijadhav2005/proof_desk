@@ -1,7 +1,7 @@
 """Compare systems on one set of cases.
 
     uv run python -m evals.baseline --controls-only          # free: controls, rules, hostile
-    uv run python -m evals.baseline                          # adds the local model (free)
+    uv run python -m evals.baseline                          # adds Gemini (GEMINI_API_KEY)
     uv run python -m evals.baseline --limit 5                # a quick sample
     uv run python -m evals.baseline --llm claude --max-usd 5 # paid, needs a key
     uv run python -m evals.baseline --runs 3                 # reports "passes every run" (3x cost)
@@ -23,15 +23,17 @@ from pathlib import Path
 import anthropic
 import psycopg
 
-from app.agent.llm import PRICES, AnthropicLLM, LLMError, LocalLLM
+from app.agent.llm import AnthropicLLM, GeminiLLM, LLMError
 from app.agent.offline import OfflinePlanner
-from app.agent.planner import LLMPlanner
+from app.agent.planner import AgentConfig, LLMPlanner
 from app.db.connection import connect
 from app.learning.fixes import live_config
+from app.rag.models import load_for
 from app.rag.policies import ingest, load_policies
 from app.rag.search import PolicySearch
 from evals.cases import load_split
 from evals.runners.agents import AgentSystem, HostileSystem
+from evals.runners.paid import Budget, Stopped
 from evals.runners.run import run_case, summarise, template
 from evals.runners.systems import RAG, DoNothing, LLMOnly, Oracle
 
@@ -87,44 +89,26 @@ def build_systems(llm, searcher: PolicySearch, mode: str) -> list:
         with connect() as conn:
             config = live_config(conn)
         systems += [LLMOnly(llm),
-                    RAG(llm, searcher, "basic" if mode == "rerank" else mode, verify=False),
+                    RAG(llm, searcher, "fulltext" if mode == "fulltext" else "basic", verify=False),
                     AgentSystem("tools", planner, searcher, mode, gated=False),
-                    AgentSystem("gate", planner, searcher, mode),
-                    AgentSystem("learning", planner, searcher, mode, config=config)]
+                    AgentSystem("gate", planner, searcher, mode)]
+        if config != AgentConfig():  # with no live fixes it would be the same system twice
+            systems.append(AgentSystem("learning", planner, searcher, mode, config=config))
     return systems
-
-
-class BudgetSpent(BaseException):
-    """Not an Exception, so nothing between here and main can treat it as an LLM failure."""
-
-
-class Budget:
-    """Stops paid calls once the spend reaches the cap. The last call may overshoot it."""
-
-    def __init__(self, llm, max_usd: float):
-        self.llm, self.model, self.max_usd, self.spent = llm, llm.model, max_usd, 0.0
-        if self.model not in PRICES:
-            sys.exit(f"No price is known for {self.model}, so --max-usd cannot be enforced.")
-
-    def complete_json(self, system, user, schema):
-        if self.spent >= self.max_usd:
-            raise BudgetSpent
-        result = self.llm.complete_json(system, user, schema)
-        self.spent += result.cost_usd
-        return result
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--controls-only", action="store_true")
     ap.add_argument("--runs", type=int, default=1)
-    ap.add_argument("--llm", choices=["local", "claude"], default="local")
+    ap.add_argument("--llm", choices=["gemini", "claude"], default="gemini")
+    ap.add_argument("--rpm", type=int, default=10, help="calls a minute (default 10)")
     ap.add_argument("--only", nargs="+", help="only these LLM systems, such as: gate")
     ap.add_argument("--model")
     ap.add_argument("--limit", type=int, help="only this many cases, spread over the set")
     ap.add_argument("--max-usd", type=float, default=5.0, help="stop paid calls here (default 5)")
     ap.add_argument("--split", choices=["dev", "learning", "attack", "hidden"], default="dev")
-    ap.add_argument("--search", choices=["fulltext", "rerank"], default="fulltext")
+    ap.add_argument("--search", choices=["fulltext", "dense", "rerank"], default="fulltext")
     ap.add_argument("--final", action="store_true", help="required to open the hidden set")
     args = ap.parse_args()
     if args.runs < 1:
@@ -139,21 +123,17 @@ def main() -> None:
             ap.error("the hidden set is always run whole")
         cases = cases[::max(1, len(cases) // args.limit)][:args.limit]
     llm = None
-    if not args.controls_only and args.llm == "local":
+    if not args.controls_only and args.llm == "gemini":
         try:
-            llm = LocalLLM()
+            llm = Budget(GeminiLLM(args.model, retries=4), args.max_usd, args.rpm)
         except LLMError as e:
             sys.exit(str(e))
     elif not args.controls_only:
         try:
-            llm = Budget(AnthropicLLM(args.model), args.max_usd)
+            llm = Budget(AnthropicLLM(args.model), args.max_usd, args.rpm)
         except anthropic.AnthropicError as e:
             sys.exit(f"Could not create the Claude client: {e}")
-    embedder = reranker = None
-    if args.search == "rerank":
-        from app.rag.models import load_models
-
-        embedder, reranker = load_models()
+    embedder, reranker = load_for(args.search)
     searcher = PolicySearch(embedder, reranker)
 
     summaries, details = {}, {}
@@ -165,16 +145,18 @@ def main() -> None:
                 runs = 1 if system.name in FIXED else args.runs
                 results = []
                 for i in range(runs):
+                    if llm:
+                        llm.tag = f"{args.split}-{system.name}-{i}"
                     for case in cases:
                         print(f"\r{system.name} run {i + 1}/{runs} {case.id:28}", end="",
                               file=sys.stderr, flush=True)
                         results.append(run_case(tpl, system, case))
                 summaries[system.name], details[system.name] = summarise(results), results
         print(file=sys.stderr)
-    except BudgetSpent:
+    except Stopped as e:
         # An unfinished system is left out: its score would not be comparable.
-        print(f"\nStopped at the ${args.max_usd:.2f} cap. Unfinished systems are not shown.",
-              file=sys.stderr)
+        print(f"\n{e} Unfinished systems are not shown. Run the same command again to "
+              "continue: answers so far are saved.", file=sys.stderr)
     except psycopg.OperationalError as e:
         sys.exit(f"\nDatabase not reachable. Run: docker compose up -d --wait\n{e}")
     except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as e:

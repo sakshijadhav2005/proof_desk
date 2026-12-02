@@ -21,7 +21,7 @@ customer chat ──► FastAPI (session cookie, WebSocket)
 | Gate | `app/policy_gate/gate.py` | Pure functions over facts |
 | Runner | `app/actions/runner.py` | The only writer of refunds, replacements, approvals |
 | Agent | `app/agent/graph.py` | LangGraph, five nodes |
-| Planners | `app/agent/planner.py`, `offline.py` | Claude, or keyword rules with no key |
+| Planners | `app/agent/planner.py`, `offline.py` | Gemini or Claude, or keyword rules with no key |
 | Search | `app/rag` | Date filter, full-text, BGE-M3, RRF, reranker |
 | Learning | `app/learning` | Fix types cannot express a rule or limit |
 | API | `app/api` | Sessions, limits, staff, webhooks |

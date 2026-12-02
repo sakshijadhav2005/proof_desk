@@ -11,7 +11,7 @@ from app.rag.policies import ingest, load_policies
 
 def prepare() -> None:
     embedder = None
-    if os.environ.get("PROOFDESK_SEARCH") == "rerank":
+    if os.environ.get("PROOFDESK_SEARCH") in ("dense", "rerank"):
         from app.rag.models import BgeEmbedder
 
         embedder = BgeEmbedder()

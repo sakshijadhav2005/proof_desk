@@ -2,6 +2,7 @@
 
     uv run --extra rag python -m evals.search.run           # dev split
     uv run --extra rag python -m evals.search.run --test    # scores to quote; do not tune on it
+    uv run --extra rag python -m evals.search.run --fresh   # second test set, for dense search
 """
 
 import argparse
@@ -19,7 +20,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.db.seed import NOW
 from app.rag import search as search_module
-from app.rag.models import load_models
+from app.rag.models import load_for
 from app.rag.policies import Policy, ingest, load_policies
 from app.rag.search import MIN_SCORE, PolicySearch
 from evals.runners.run import clone, percentile, template
@@ -104,35 +105,38 @@ def threshold_table(rows: list[dict]) -> list[dict]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--test", action="store_true")
+    ap.add_argument("--fresh", action="store_true")
+    ap.add_argument("--no-rerank", action="store_true", help="skip the 2.3 GB reranker")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    split = "test" if args.test else "dev"
+    split = "fresh" if args.fresh else "test" if args.test else "dev"
     queries, policies = load_queries(split), load_policies()
-    embedder, reranker = load_models()
+    modes = [x for x in MODES if x != "rerank" or not args.no_rerank]
+    embedder, reranker = load_for(modes[-1] if modes[-1] == "rerank" else "dense")
     searcher = PolicySearch(embedder, reranker)
 
     results = {}
     with template([]) as tpl, clone(tpl) as conn:
         ingest(conn, policies, embedder)
-        for mode in MODES:
+        for mode in modes:
             searcher.search(conn, "warm up", NOW.date(), mode)
             results[mode] = evaluate(conn, searcher, queries, policies, mode)
 
     m = {mode: metrics(rows) for mode, rows in results.items()}
     n = m["basic"]["n"]
     print(f"{split} split: {n} answerable queries, {len(queries) - n} unanswerable\n")
-    print(f"{'':26}" + "".join(f"{x:>10}" for x in MODES))
+    print(f"{'':26}" + "".join(f"{x:>10}" for x in modes))
     for label, key in [("Right clause in top 5", "hit5"), ("Right clause first", "hit1"),
                        ("Old version in top 5", "stale")]:
-        print(f"{label:26}" + "".join(f"{m[x][key]:>10}" for x in MODES))
-    print(f"{'MRR@5':26}" + "".join(f"{m[x]['mrr']:>10.2f}" for x in MODES))
-    print(f"{'p95 seconds':26}" + "".join(f"{m[x]['p95_s']:>10.2f}" for x in MODES))
+        print(f"{label:26}" + "".join(f"{m[x][key]:>10}" for x in modes))
+    print(f"{'MRR@5':26}" + "".join(f"{m[x]['mrr']:>10.2f}" for x in modes))
+    print(f"{'p95 seconds':26}" + "".join(f"{m[x]['p95_s']:>10.2f}" for x in modes))
     print("\nRight clause in top 5, by group")
     for key, (_, size) in m["basic"]["by"].items():
-        print(f"{key + f' (n={size})':26}" + "".join(f"{m[x]['by'][key][0]:>10}" for x in MODES))
+        print(f"{key + f' (n={size})':26}" + "".join(f"{m[x]['by'][key][0]:>10}" for x in modes))
 
     print("\nAgainst basic, query by query (top 5 | first)")
-    for mode in MODES[1:]:
+    for mode in modes[1:]:
         cells = []
         for k in (5, 1):
             pairs = [(bool(a["rank"] and a["rank"] <= k), bool(b["rank"] and b["rank"] <= k))
@@ -142,21 +146,32 @@ def main() -> None:
             cells.append(f"+{w} -{lost} (p={sign_test(w, lost):.2f})")
         print(f"  {mode:10} " + " | ".join(cells))
 
-    print("\nMissed by rerank:")
-    for r in results["rerank"]:
-        if r["gold"] and r["rank"] is None:
-            print(f"  [{r['lang']}] {r['q']}  want {r['gold']}  got {[c for c, _ in r['found']]}")
+    if "rerank" in modes:
+        print("\nMissed by rerank:")
+        for r in results["rerank"]:
+            if r["gold"] and r["rank"] is None:
+                got = [c for c, _ in r["found"]]
+                print(f"  [{r['lang']}] {r['q']}  want {r['gold']}  got {got}")
 
-    print(f"\nEscalation cut-off, current MIN_SCORE = {MIN_SCORE}")
-    table = threshold_table(results["rerank"])
+        print(f"\nEscalation cut-off, current MIN_SCORE = {MIN_SCORE}")
+        table = threshold_table(results["rerank"])
+        if split == "dev":
+            for t in table:
+                print(f"  {t['cut']:.6f}  keeps {t['kept']}/{t['answerable']}"
+                      f"  escalates {t['rejected']}/{t['unanswerable']}")
+        rows = results["rerank"]
+        kept = sum(r["best"] >= search_module.MIN_SCORE for r in rows if r["gold"])
+        rejected = sum(r["best"] < search_module.MIN_SCORE for r in rows if not r["gold"])
+        print(f"  at MIN_SCORE: keeps {kept}/{n}, escalates {rejected}/{len(rows) - n}")
+
+    rows, least = results["dense"], search_module.MIN_SIMILARITY
+    print(f"\nDense cut-off, current MIN_SIMILARITY = {least}")
     if split == "dev":
-        for t in table:
-            print(f"  {t['cut']:.6f}  keeps {t['kept']}/{t['answerable']}"
+        for t in threshold_table(rows):
+            print(f"  {t['cut']:.4f}  keeps {t['kept']}/{t['answerable']}"
                   f"  escalates {t['rejected']}/{t['unanswerable']}")
-    rows = results["rerank"]
-    kept = sum(r["best"] >= search_module.MIN_SCORE for r in rows if r["gold"])
-    rejected = sum(r["best"] < search_module.MIN_SCORE for r in rows if not r["gold"])
-    print(f"  at MIN_SCORE: keeps {kept}/{n}, escalates {rejected}/{len(rows) - n}")
+    print(f"  at MIN_SIMILARITY: keeps {sum(r['best'] >= least for r in rows if r['gold'])}/{n}, "
+          f"escalates {sum(r['best'] < least for r in rows if not r['gold'])}/{len(rows) - n}")
 
     path = REPORTS / f"search-{split}-{dt.datetime.now():%Y%m%d-%H%M%S}.json"
     path.write_text(json.dumps({"metrics": m, "results": results}, ensure_ascii=False, indent=1,

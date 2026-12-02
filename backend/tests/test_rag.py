@@ -138,6 +138,18 @@ def test_low_score_is_not_confident(pdb, searcher, monkeypatch):
     assert searcher.search(pdb, "refund approval limits", TODAY).confident
 
 
+def test_dense_is_not_confident_below_its_own_cutoff(pdb, searcher, monkeypatch):
+    result = searcher.search(pdb, "return an item within days of delivery", TODAY, "dense")
+    monkeypatch.setattr(search_module, "MIN_SIMILARITY", result.best_score - 0.01)
+    assert result.confident and -1 <= result.best_score <= 1
+    monkeypatch.setattr(search_module, "MIN_SIMILARITY", result.best_score + 0.01)
+    assert not result.confident
+
+
+def test_dense_needs_no_reranker(pdb):
+    assert PolicySearch(WordEmbedder(), None).search(pdb, "refund", TODAY, "dense").hits
+
+
 @pytest.mark.parametrize("query,word", [
     ("mera paisa wapas karo", "refund"), ("पैसे वापस चाहिए।", "refund"),
     ("वस्तू तुटलेली आहे", "damaged"), ("KAT GAYE paise", "payment")])
@@ -249,7 +261,7 @@ def test_low_confidence_escalates_without_calling_the_llm(rag_tpl, cases, search
 # --- search test set ---
 
 
-@pytest.mark.parametrize("split", ["dev", "test"])
+@pytest.mark.parametrize("split", ["dev", "test", "fresh"])
 def test_query_set_is_sound(split, policies):
     queries = load_queries(split)
     answerable = [q for q in queries if q.gold]
@@ -259,12 +271,13 @@ def test_query_set_is_sound(split, policies):
 
 
 def test_splits_do_not_share_queries():
-    assert not {q.q for q in load_queries("dev")} & {q.q for q in load_queries("test")}
+    texts = [q.q for s in ("dev", "test", "fresh") for q in load_queries(s)]
+    assert len(texts) == len(set(texts))
 
 
 def test_dated_queries_need_the_old_version(policies):
-    dated = [q for s in ("dev", "test") for q in load_queries(s) if q.date != TODAY]
-    assert len(dated) == 16
+    dated = [q for s in ("dev", "test", "fresh") for q in load_queries(s) if q.date != TODAY]
+    assert len(dated) == 24
     current = {(c.clause_id, p.version) for p in policies if p.valid_to is None for c in p.clauses}
     for q in dated:
         assert not gold_versions(q, policies) & current, q.q

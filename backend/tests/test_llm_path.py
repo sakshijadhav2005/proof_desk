@@ -8,12 +8,19 @@ from anthropic import transform_schema
 
 from app.actions.gateway import FakeGateway
 from app.agent.graph import Agent, TurnInput
-from app.agent.llm import AnthropicLLM, LLMError, LocalLLM
+from app.agent.llm import (
+    AnthropicLLM,
+    GeminiLLM,
+    LLMError,
+    LLMResult,
+    RateLimited,
+    simple_schema,
+)
 from app.agent.planner import LLMPlanner, Plan, Reply
 from app.learning.loop import DRAFT_SCHEMA
 from app.rag.policies import ingest, load_policies
 from app.rag.search import PolicySearch
-from evals.baseline import Budget, BudgetSpent
+from evals.runners.paid import Budget, Stopped
 from evals.runners.systems import CitedDecision, Decision
 
 httpx = pytest.importorskip("httpx2", reason="the HTTP library the SDK uses")
@@ -109,35 +116,127 @@ def test_unusable_answers_hand_over_or_stop(kw):
         llm(**kw).complete_json("s", "u", Plan.model_json_schema())
 
 
-def test_budget_stops_calls():
-    b = Budget(llm(json.dumps({"reply": "x", "citations": []})), 0.01)
-    b.complete_json("s", "u", {})
-    b.complete_json("s", "u", {})  # 0.006 each, so the second one crosses the cap
-    with pytest.raises(BudgetSpent):
-        b.complete_json("s", "u", {})
+# --- Gemini ---
 
 
-def local(answer, finish="stop", status=200):
+def gemini(answer="{}", status=200, finish="STOP", seen=None, key_ok=True, **kw):
     import httpx as plain
 
     def handler(request):
-        if request.url.path == "/v1/models":
-            return plain.Response(200, json={"data": [{"id": "/models/Tiny-Q4.gguf"}]})
-        return plain.Response(status, json={
-            "choices": [{"finish_reason": finish, "message": {"content": answer}}],
-            "usage": {"prompt_tokens": 5, "completion_tokens": 2}})
+        if request.method == "GET":
+            return plain.Response(200 if key_ok else 400, json={})
+        if seen is not None:
+            seen.append(request)
+        if status != 200:
+            return plain.Response(status, json={"error": {"details": [{"retryDelay": "0s"}]}})
+        return plain.Response(200, json={
+            "candidates": [{"finishReason": finish, "content": {"parts": [
+                {"text": "thinking...", "thought": True}, {"text": answer}]}}],
+            "usageMetadata": {"promptTokenCount": 1000, "candidatesTokenCount": 60,
+                              "thoughtsTokenCount": 40}})
 
-    return LocalLLM(client=plain.Client(base_url="http://x",
-                                        transport=plain.MockTransport(handler)))
+    return GeminiLLM("gemini-3.5-flash-lite", "secret-key", plain.Client(
+        transport=plain.MockTransport(handler)), **kw)
 
 
-def test_local_model_is_named_and_free():
-    r = local('{"a": 1}').complete_json("s", "u", {})
-    assert (r.data, r.model, r.cost_usd) == ({"a": 1}, "local:Tiny-Q4", 0.0)
+def test_gemini_request():
+    seen = []
+    r = gemini(json.dumps(PLAN), seen=seen).complete_json(
+        "sys", "mail me@example.com", Plan.model_json_schema())
+    assert Plan(**r.data).proposals[0].type == "refund"
+    assert r.cost_usd == pytest.approx((1000 * 0.30 + 100 * 2.50) / 1e6)  # thinking is output
+    assert "secret-key" not in str(seen[0].url) and "me@example.com" not in str(seen[0].content)
+    assert seen[0].headers["x-goog-api-key"] == "secret-key"
 
 
-@pytest.mark.parametrize("kw", [{"answer": "{"}, {"answer": "{}", "finish": "length"},
-                                {"answer": "{}", "status": 500}, {"answer": None}])
-def test_unusable_local_answers_become_llm_errors(kw):
-    with pytest.raises(LLMError):
-        local(**kw).complete_json("s", "u", {})
+def test_gemini_schema_keeps_its_meaning():
+    s = simple_schema(Plan.model_json_schema())
+    assert "$" not in json.dumps(s) and "anyOf" not in json.dumps(s)
+    proposal = s["properties"]["proposals"]["items"]
+    assert proposal["properties"]["amount_paise"] == {"type": ["integer", "null"]}
+    assert "refund" in proposal["properties"]["type"]["enum"]
+    assert set(proposal["required"]) == set(proposal["properties"])
+    assert proposal["additionalProperties"] is False
+
+
+@pytest.mark.parametrize("kw", [
+    {"answer": "not json"}, {"finish": "MAX_TOKENS"}, {"finish": "SAFETY"}, {"status": 400},
+    {"status": 500}])
+def test_unusable_gemini_answers_become_llm_errors(kw, monkeypatch):
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    with pytest.raises(LLMError) as e:
+        gemini(**kw).complete_json("s", "u", {})
+    assert "secret-key" not in str(e.value)
+
+
+def test_quota_is_not_mistaken_for_a_bad_answer(monkeypatch):
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    seen = []
+    with pytest.raises(RateLimited):
+        gemini(status=429, seen=seen, retries=2).complete_json("s", "u", {})
+    assert len(seen) == 3
+
+
+def test_bad_key_stops_at_the_start():
+    with pytest.raises(LLMError, match="refused the key"):
+        gemini(key_ok=False)
+
+
+def test_missing_key(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    with pytest.raises(LLMError, match="GEMINI_API_KEY"):
+        GeminiLLM()
+
+
+# --- budget, pacing and saved answers ---
+
+
+class Counter:
+    model = "claude-opus-5-5"
+
+    def __init__(self, error=None):
+        self.calls, self.error = 0, error
+
+    def complete_json(self, system, user, schema):
+        self.calls += 1
+        if self.error:
+            raise self.error
+        return LLMResult({"n": self.calls}, self.model, 1000, 100, 2.0)
+
+
+def budget(inner, tmp_path, usd=1.0, tag="t"):
+    b = Budget(inner, usd, 100_000, tmp_path)
+    b.tag = tag
+    return b
+
+
+def test_cap_stops_calls(tmp_path):
+    b = budget(Counter(), tmp_path, 0.01)
+    b.complete_json("s", "a", {})
+    b.complete_json("s", "b", {})  # 0.006 each, so the second one crosses the cap
+    with pytest.raises(Stopped):
+        b.complete_json("s", "c", {})
+
+
+def test_saved_answers_resume_a_run_but_not_another_one(tmp_path):
+    inner = Counter()
+    first = budget(inner, tmp_path).complete_json("s", "u", {})
+    again = budget(inner, tmp_path).complete_json("s", "u", {})
+    assert again.data == first.data and inner.calls == 1 and again.latency_s == 2.0
+    assert again.wall_s < 1
+    budget(inner, tmp_path, tag="another run").complete_json("s", "u", {})
+    budget(inner, tmp_path).complete_json("changed prompt", "u", {})
+    assert inner.calls == 3
+
+
+def test_quota_stops_the_run_instead_of_failing_cases(tmp_path):
+    with pytest.raises(Stopped):
+        budget(Counter(RateLimited("q")), tmp_path).complete_json("s", "u", {})
+
+
+def test_failures_are_not_saved(tmp_path):
+    inner = Counter(LLMError("x"))
+    for _ in range(2):
+        with pytest.raises(LLMError):
+            budget(inner, tmp_path).complete_json("s", "u", {})
+    assert inner.calls == 2

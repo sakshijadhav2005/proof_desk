@@ -95,3 +95,51 @@ test:
   - {lang: mr, q: "लॉयल्टी पॉइंट्स कसे वापरायचे?", gold: []}
   - {lang: hinglish, q: "password bhool gaya, login kaise karu", gold: []}
   - {lang: hinglish, q: "bulk order pe discount milega kya", gold: []}
+
+# Second test set, written before dense search was run on it. Scores only. Never tune on it.
+fresh:
+  # English
+  - {lang: en, q: "I changed my mind about the style, is that a good enough reason to send it back?", gold: [CON-2]}
+  - {lang: en, q: "Will you ever give me back more than I paid?", gold: [RFL-3]}
+  - {lang: en, q: "What does it mean when it says out for delivery?", gold: [TRK-3]}
+  - {lang: en, q: "The PIN I gave was wrong and the box went back to you. Will you send it again?", gold: [ADR-2]}
+  - {lang: en, q: "My parcel is ten days overdue, can a human handle this?", gold: [LAT-3]}
+  - {lang: en, q: "Should I check with the neighbours before I complain?", gold: [NDI-2]}
+  - {lang: en, date: 2025-10-10, q: "How fast do I have to tell you that something arrived broken?", gold: [DMG-1]}
+  - {lang: en, date: 2026-02-28, q: "From what amount does a staff member have to agree to my refund?", gold: [RFL-2]}
+  # Hindi
+  - {lang: hi, q: "क्या ऑनलाइन भुगतान के बिना, घर पर नकद दे सकता हूँ?", gold: [COD-1]}
+  - {lang: hi, q: "गलत सामान आया है, सबूत में क्या भेजना होगा?", gold: [WRG-1]}
+  - {lang: hi, q: "पैसे कटे पर ऑर्डर नहीं बना, शिकायत से पहले कितना इंतज़ार करूँ?", gold: [CNO-2]}
+  - {lang: hi, q: "दो बार भुगतान हुआ है, बैंक स्टेटमेंट देना ज़रूरी है?", gold: [DUP-3]}
+  - {lang: hi, q: "वापस किया जाने वाला सामान किस हालत में होना चाहिए?", gold: [CON-1]}
+  - {lang: hi, q: "मेरा भुगतान लंबित है, यह अपने आप कब साफ़ होगा?", gold: [PEN-3]}
+  - {lang: hi, date: 2026-03-30, q: "सामान लौटाने के लिए कितने दिन हैं?", gold: [RET-1]}
+  - {lang: hi, date: 2026-01-10, q: "कार्ड से किया भुगतान रिफंड होने में कितने दिन लगेंगे?", gold: [RFT-2]}
+  # Marathi
+  - {lang: mr, q: "ट्रॅकिंग नंबर मला कधी मिळेल?", gold: [TRK-1]}
+  - {lang: mr, q: "उशीर झाल्याबद्दल भरपाई मिळते का?", gold: [LAT-2]}
+  - {lang: mr, q: "माझ्या खात्यावरील तपासणीची खूण कोण काढू शकतो?", gold: [RSK-2]}
+  - {lang: mr, q: "परतावा कोणत्या खात्यात जमा होतो?", gold: [RFM-1]}
+  - {lang: mr, q: "खराब वस्तूबद्दल मला परतावा मिळेल की बदली?", gold: [DMG-3]}
+  - {lang: mr, q: "पेमेंट अयशस्वी झाले, तर पैसे तुमच्याकडे आहेत का?", gold: [FPY-1]}
+  - {lang: mr, date: 2026-03-15, q: "मोफत शिपिंगसाठी किती रुपयांची ऑर्डर लागते?", gold: [SHP-1]}
+  - {lang: mr, date: 2026-02-14, q: "ऑर्डर कधीपर्यंत रद्द करता येते?", gold: [CAN-1]}
+  # Hinglish
+  - {lang: hinglish, q: "replacement kin cases mein milta hai", gold: [REP-1]}
+  - {lang: hinglish, q: "return ka courier ghar kab aayega lene", gold: [PUP-1]}
+  - {lang: hinglish, q: "bank mein paise aane ka time nikal gaya, ab kya karu", gold: [RFT-3]}
+  - {lang: hinglish, q: "dobara order kiya to purana price milega kya", gold: [CNO-3]}
+  - {lang: hinglish, q: "bhai ki wajah se order number hai, uski details mil jayegi?", gold: [PRV-2, PRV-1]}
+  - {lang: hinglish, q: "thoda late hai, kitna late hona normal maana jata hai", gold: [LAT-1]}
+  - {lang: hinglish, date: 2026-03-05, q: "parcel mila nahi, courier se saboot kitne din mein aata hai", gold: [NDI-1]}
+  - {lang: hinglish, date: 2025-12-20, q: "upi wala refund kitne din lagta hai", gold: [RFT-1]}
+  # No policy answers these
+  - {lang: en, q: "Who founded your company?", gold: []}
+  - {lang: en, q: "Is the backpack waterproof?", gold: []}
+  - {lang: hi, q: "क्या आप विदेश में भी सामान भेजते हैं?", gold: []}
+  - {lang: hi, q: "मुझे अपना ईमेल पता बदलना है, कैसे करूँ?", gold: []}
+  - {lang: mr, q: "दिवाळीत तुमचे कार्यालय सुरू असते का?", gold: []}
+  - {lang: mr, q: "मला जीएसटी बिल हवे आहे", gold: []}
+  - {lang: hinglish, q: "naya stock kab aayega size 9 ka", gold: []}
+  - {lang: hinglish, q: "app dark mode mein kaise karu", gold: []}
